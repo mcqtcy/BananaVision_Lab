@@ -41,6 +41,10 @@ public final class Main {
     static final Path LOG_FILE = LOG_DIR.resolve("requests.csv");
     static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    /** 后端存活探测结果缓存 3 秒：避免每次 /health 都同步等一次网络往返（实测首屏 334ms） */
+    static volatile boolean aliveCache = false;
+    static volatile long aliveAt = 0L;
+
     public static void main(String[] args) throws IOException {
         Files.createDirectories(LOG_DIR);
         if (!Files.exists(LOG_FILE)) {
@@ -70,7 +74,7 @@ public final class Main {
                     body = Json.obj(
                             "status", Json.str("ok"),
                             "java", Json.str(System.getProperty("java.version")),
-                            "python", Json.str(Proxy.alive(PY_API) ? "up" : "down"),
+                            "python", Json.str(backendAlive() ? "up" : "down"),
                             "python_api", Json.str(PY_API));
                 }
                 case "/predict" -> {
@@ -78,6 +82,18 @@ public final class Main {
                         code = 405;
                         body = Json.err("use POST");
                         break;
+                    }
+                    // 先看 Content-Length，超限直接拒，不要先把 10MB+ 读进内存
+                    String cl = ex.getRequestHeaders().getFirst("Content-Length");
+                    if (cl != null) {
+                        try {
+                            if (Long.parseLong(cl) > MAX_BODY) {
+                                code = 413;
+                                body = Json.err("body too large: " + cl + " bytes");
+                                break;
+                            }
+                        } catch (NumberFormatException ignored) {
+                        }
                     }
                     byte[] payload = readBody(ex);
                     if (payload.length == 0) {
@@ -115,10 +131,20 @@ public final class Main {
         ex.close();
     }
 
-    static byte[] readBody(HttpExchange ex) throws IOException {
-        try (InputStream in = ex.getRequestBody()) {
+    static byte[] readBody(HttpExchange ex) throws IOException {        try (InputStream in = ex.getRequestBody()) {
             return in.readAllBytes();
         }
+    }
+
+    /** 3 秒内复用上次探测结果；超过 3 秒才真的去问后端 */
+    static boolean backendAlive() {
+        long now = System.currentTimeMillis();
+        if (now - aliveAt < 3000) {
+            return aliveCache;
+        }
+        aliveCache = Proxy.alive(PY_API);
+        aliveAt = now;
+        return aliveCache;
     }
 
     static void send(HttpExchange ex, int code, String body) {
