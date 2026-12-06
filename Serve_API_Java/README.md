@@ -1,55 +1,55 @@
-# Java 版推理接口（Serve_API_Java）
+# Serve_API_Java — 推理接口的 Java 实现
 
-同一个模型，另外写了一个 Java 的对外服务。用的是 **JDK 21 自带的能力，没有引任何第三方 jar**。
+用 JDK 自带的 `com.sun.net.httpserver` 与 `java.net.http.HttpClient` 实现的 HTTP 服务，不含任何第三方依赖（无 Spring、无 Gson），`javac` 编译后即可运行。
 
-## 为什么不用 Spring Boot
-
-说实话：我这台机器上没装 Maven，用 Spring Boot 要拉几十个依赖包（还要下载）。而我要的功能——收 HTTP 请求、转发给 Python、记日志、统计——`com.sun.net.httpserver` + `java.net.http.HttpClient` 完全够用，启动不到 1 秒，`javac` 一行命令就编完。
-
-**这不是说 Spring Boot 不好**，而是这个规模的服务用不上框架。真要上生产（鉴权、连接池、配置管理、监控），还是得 Spring Boot。这点我清楚。
+本服务不加载模型：`/predict` 将请求体转发给推理后端，由后端返回结果；本服务负责接口、转发、请求日志与统计。与 `Serve_API`（Python）互不引用，只通过 HTTP 交互。
 
 ## 接口
 
-| 方法 | 路径 | 干什么 |
+| 方法 | 路径 | 说明 |
 |---|---|---|
-| GET | `/health` | 返回服务状态、Java 版本、Python 后端是否在线 |
-| POST | `/predict` | 请求体直接放图片字节，转发给 Python 的 `/predict`，把结果原样返回 |
-| GET | `/stats` | 总请求数、错误数、平均耗时、最近 10 条 |
-| 其他 | * | 返回 404，JSON 格式 |
+| GET | `/health` | 服务状态、Java 版本、推理后端是否可达 |
+| POST | `/predict` | 请求体为图片字节流，转发至后端 `/predict`，原样返回结果 |
+| GET | `/stats` | 累计请求数、错误数、平均耗时、最近 10 条记录 |
+| 其他 | * | 404，JSON 格式错误体 |
 
-## 怎么跑
+## 构建与运行
 
-```bat
-:: 编译并启动（需要 JDK 21）
-build+start.bat
-```
-
-或者手动：
+需要 JDK 17 及以上（开发环境为 21）。
 
 ```bash
 javac -encoding UTF-8 -d out src/banana/api/*.java
 java -cp out banana.api.Main
 ```
 
-Python 后端默认在 `http://127.0.0.1:8000`，要改就设环境变量：
+或双击 `build+start.bat`（编译并启动），`start.bat` 仅启动已编译的服务。
+
+默认端口 8081。
+
+## 配置
+
+| 环境变量 | 默认值 | 说明 |
+|---|---|---|
+| `PY_API` | `http://127.0.0.1:8000` | 推理后端地址 |
 
 ```bat
 set PY_API=http://127.0.0.1:9000
 ```
 
-## 本机实测
+## 错误处理
 
-```
-GET  /health  -> {"status":"ok","java":"21.0.8","python":"up","python_api":"http://127.0.0.1:8000"}
-POST /predict -> {"mock":true,"received_bytes":4,"boxes":[[0.5,0.5,0.3,0.4,0.92]]}   # 后端是本机假服务
-POST /predict（空 body）  -> 400
-GET  /predict             -> 405
-GET  /nope                -> 404
-后端关掉后再 POST /predict -> 503 {"ok":false,"error":"python backend not reachable: ..."}
-GET  /health              -> "python":"down"
-```
+| 情况 | 状态码 | 响应 |
+|---|---|---|
+| 请求体为空 | 400 | `{"ok":false,"error":"empty body"}` |
+| 请求体超过 10MB | 413 | `{"ok":false,"error":"body too large: ..."}` |
+| `/predict` 使用非 POST | 405 | `{"ok":false,"error":"use POST"}` |
+| 后端连接失败 | 503 | `{"ok":false,"error":"python backend not reachable: ..."}` |
+| 后端超时（10s） | 504 | `{"ok":false,"error":"python backend timeout"}` |
+| 其他转发异常 | 502 | `{"ok":false,"error":"proxy error: ..."}` |
 
-每条请求都会追加一行到 `logs/requests.csv`：
+## 日志与统计
+
+每条请求追加一行到 `logs/requests.csv`：
 
 ```
 time,method,path,status,ms
@@ -57,27 +57,46 @@ time,method,path,status,ms
 2026-12-06 16:52:49,POST,/predict,503,5
 ```
 
+`/stats` 返回内存中的累计统计（进程重启后归零）。
+
+## 验证记录
+
+后端可用时：
+
+```
+GET  /health   -> {"status":"ok","java":"21.0.8","python":"up","python_api":"http://127.0.0.1:8000"}
+POST /predict  -> 后端返回的结果原样透传
+```
+
+后端关闭后：
+
+```
+POST /predict  -> 503 {"ok":false,"error":"python backend not reachable: http://127.0.0.1:8000"}
+GET  /health   -> "python":"down"
+```
+
 ## 代码结构
 
 ```
 Serve_API_Java/
 ├── src/banana/api/
-│   ├── Main.java      # 路由、请求读取、发响应、CSV 日志
-│   ├── Proxy.java     # 转发到 Python：超时、连接失败、异常分别处理
-│   ├── Stats.java     # 线程安全的统计（AtomicLong + 最近 10 条）
-│   └── Json.java      # 手写 JSON 转义，不引 Gson
+│   ├── Main.java      # 路由、请求读取、响应输出、CSV 日志
+│   ├── Proxy.java     # 转发：超时、连接失败、其他异常分别处理
+│   ├── Stats.java     # 线程安全统计（AtomicLong + 最近 10 条）
+│   └── Json.java      # JSON 字符串转义与拼装
 ├── build+start.bat
-└── start.bat
+├── start.bat
+└── README.md
 ```
 
-## 为什么 Java 版只做"转发"，不自己推理
+## 设计取舍
 
-模型预处理和 ONNX 推理我只维护 Python 那一份，两个语言各写一遍容易不一致。Java 这边负责**对外接口、日志、统计、错误处理**——这是后端该干的活；推理留在 Python 服务里，职责分开。
+**不使用 Spring Boot**：该服务只需路由、转发、日志、统计四项能力，JDK 自带组件可以覆盖；`javac` 一次编译即可运行，启动时间短，部署时无需解析依赖。若后续需要鉴权、连接池、配置中心与监控接入，再迁移至 Spring Boot 更合适——当前规模下引入框架的收益不足以抵消构建与启动开销。
 
-面试被问"为什么不直接用 Spring Boot"时，就照上面第一节回答：规模不需要、本机没 Maven、启动更快；同时说明上生产会换。
+**Java 侧不重复实现推理**：模型预处理与 ONNX 推理只在 Python 服务中维护一份，避免两套实现产生数值差异；Java 侧承担接口层职责。
 
-## 局限，我知道的
+## 局限
 
-- 单机、无鉴权、无 HTTPS —— 内网演示够用，对外不行；
-- 统计存在内存里，进程重启就归零（要持久化就落 MySQL）；
-- 没有连接池和限流，并发高了 Python 后端会先扛不住。
+- 单机、无鉴权、无 HTTPS，仅适用于内网或本地演示；
+- 统计保存在内存，不做持久化；
+- 无线程池调优与限流，并发压力会直接传导至推理后端。

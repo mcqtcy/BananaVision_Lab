@@ -1,43 +1,42 @@
-# Train_Pipeline —— YOLOv8 训练、评估与模型导出
+# Train_Pipeline — 训练、评估与模型导出
 
-作品链第二环：从标注数据到可部署模型。配合 AutoLabel_Tool（标注质检）与 Serve_API（部署上线）构成完整闭环。
+从标注数据到可部署模型的三个脚本。上游 `AutoLabel_Tool`（标注与质检），下游 `Serve_API` / `Serve_API_Java`（部署）。
 
 ## 三个脚本
 
-| 脚本 | 作用 | 亮点 |
-|---|---|---|
-| `train.py` | 训练 YOLOv8 检测模型 | 命令行可调超参、显式数据增强配置（HSV/旋转/马赛克等 11 项）、固定随机种子可复现、早停防过拟合 |
-| `evaluate.py` | 生成评估报告 | 总体 mAP + 每类 AP/P/R，输出 txt 报告与 metrics.json（部署接口可做健康检查），自动出混淆矩阵/PR 曲线 |
-| `export_onnx.py` | 导出 ONNX 并校验 | 导出后用 onnxruntime 复算，与 ultralytics 结果比对，保证部署不掉点 |
+| 脚本 | 作用 |
+|---|---|
+| `train.py` | 训练 YOLOv8 检测模型。超参可从命令行调整，数据增强配置显式列出（11 项），固定随机种子，带早停 |
+| `evaluate.py` | 评估并生成报告。输出总体 mAP、逐类 AP/P/R，生成 txt 报告与 `metrics.json`，附混淆矩阵与 PR 曲线 |
+| `export_onnx.py` | 导出 ONNX 并做一致性校验：用 onnxruntime 复算，与 ultralytics 结果比对 |
 
 ## 运行
 
 ```bat
-cd /d D:\Pythonproject\Train_Pipeline
-"C:\Users\j\.conda\envs\Fruit_env\python.exe" train.py --epochs 50
-"C:\Users\j\.conda\envs\Fruit_env\python.exe" evaluate.py --split test
-"C:\Users\j\.conda\envs\Fruit_env\python.exe" export_onnx.py
+python train.py --epochs 50
+python evaluate.py --split test
+python export_onnx.py
 ```
 
 ## 实测结果
 
-- 训练：50 轮（CPU），训练+验证约 30 分钟，最佳权重 `runs/banana/weights/best.pt`
-- 验证集指标：mAP50 = 0.995，mAP50-95 = 0.846，Precision ≈ 0.70，Recall = 1.0
-- 4 类别：unripe / ripe / overripe / rotten（每类 24 张训练样本）
+- 训练：50 轮（CPU），训练与验证合计约 30 分钟，最佳权重 `runs/banana/weights/best.pt`
+- 验证集：mAP50 = 0.995，mAP50-95 = 0.846，Precision ≈ 0.70，Recall = 1.00
+- 测试集（4 张）：mAP50 = 0.622，`rotten` 类 AP50 = 0（样本过少，仅作参考）
 - ONNX 导出成功，onnxruntime 与 ultralytics 推理类别一致
 
-## 数据增强配置的取舍（面试可讲）
+## 数据增强参数
 
-| 参数 | 值 | 为什么 |
+| 参数 | 值 | 原因 |
 |---|---|---|
-| hsv_h=0.015 | 色调抖动很小 | 香蕉靠黄绿区分成熟度，色调动大了类别边界就乱了 |
-| flipud=0 / fliplr=0.5 | 只左右翻 | 上下翻转的香蕉不符合真实分布 |
-| mosaic=1.0 | 全开 | 整个数据集才 104 张（训练 96 + 验证 4 + 测试 4），拼图增广是主力 |
-| mixup=0.1 | 轻微 | 防过拟合，开大了小目标会糊 |
-| patience=20 | 早停 | 数据集小，20 轮无提升基本到头了，再训就是过拟合 |
+| `hsv_h` | 0.015 | 成熟度主要靠黄绿色区分，色调抖动过大会破坏类别边界 |
+| `flipud` / `fliplr` | 0 / 0.5 | 上下翻转不符合真实拍摄分布，左右翻转可用 |
+| `mosaic` | 1.0 | 数据集仅 104 张，拼图是主要的增广手段 |
+| `mixup` | 0.1 | 轻度使用防过拟合；比例过高会让小目标边缘模糊 |
+| `patience` | 20 | 数据量小，连续 20 轮无提升即停止，避免过拟合 |
 
-## 面试话术
+## 说明
 
-1. 「数据集一共 104 张，训练的只有 96 张，所以我把增强当主要正则手段：马赛克全开、色调严格限制，因为成熟度本来就是靠颜色区分的。」
-2. 「导出 ONNX 后我会做一致性校验，同一张图比对 ultralytics 和 onnxruntime 的输出，避免格式转换掉点。」
-3. 「评估报告除了 mAP 还输出每类 AP——四个类别里哪一类混淆严重，直接决定下一步补数据补哪类。」
+- **一致性校验**：ONNX 导出后用同一张图分别跑 ultralytics 与 onnxruntime，比对类别与框坐标，避免格式转换导致精度下降。
+- **逐类指标**：评估除总体 mAP 外输出每类 AP。本项目 `rotten` 类 AP50 = 0，据此定位到标注定义问题而非模型问题，处理过程见 `项目文档/质检报告.md` 第五节。
+- **指标口径**：验证集与测试集各 4 张，样本量极小，数值仅用于流程验证，不代表模型实际能力。
