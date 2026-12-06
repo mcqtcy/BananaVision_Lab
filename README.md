@@ -1,22 +1,24 @@
 # BananaVision Lab — 数据标注 / AI 训练师岗位作品集
 
-> **一句话介绍（简历可直接用）**：个人项目（AI 辅助编码）。围绕「数据标注 → 模型训练 → 服务部署」做了一条完整的流水线：半自动标注工具（模型预标注 + 人工复核 + 6 类质检规则 + COCO/CSV/HTML 导出），在 104 张自建图像上完成端到端验证，并把训练好的模型导出 ONNX、封装成 FastAPI 接口。
+> 个人项目（AI 辅助编码）。围绕「数据标注 → 模型训练 → 服务部署」做了一条完整的流水线：半自动标注工具（模型预标注 + 人工复核 + 6 类质检规则 + COCO/CSV/HTML 导出），在 104 张自建图像上完成端到端验证，并把训练好的模型导出 ONNX、封装成 FastAPI 接口。
 
 面向岗位：**数据标注实习生 / 数据质检 / AI 训练师 / 计算机视觉实习**。
 项目全部由本人独立完成，代码、README、报告均为原创。
+
+更完整的项目说明、标注规范与质检报告在 [项目文档/](项目文档/)，标注质检可以直接跑 `python label_audit.py Banana_Ripeness/dataset --max-area 0.92`（纯标准库，无需装依赖）。
 
 ---
 
 ## 一、这个项目对应岗位里的哪些活
 
-| 岗位常见要求 | 本项目对应实现 | 代码位置 |
-|---|---|---|
-| 用标注工具做预标注 + 人工复核 | YOLOv8 批量预标注，Tkinter 界面点选删除、Ctrl+S 保存、方向键切图 | `AutoLabel_Tool/app.py` |
-| 标注质检（漏标 / 越界 / 重复框） | 6 类规则：空标注、超小框、超大框、坐标越界、同类重复(IoU)、类别不均衡 | `AutoLabel_Tool/core/quality.py` |
-| 按格式导出标注结果 | 一键导出 COCO JSON、质检问题 CSV、可视化 HTML 报告 | `AutoLabel_Tool/core/exporter.py` |
-| 模型训练与评估 | YOLOv8n 训练、逐类 AP 报告、混淆矩阵、PR 曲线 | `Train_Pipeline/` |
-| 模型部署 / 推理接口 | ONNX 导出 + 推理一致性校验 + FastAPI `/predict` 接口 | `Serve_API/` |
-| 数据整理 / 版本管理 | 数据集自动切分、标注原文件自动备份、评估报告归档 | `Banana_Ripeness/prepare_data.py` 等 |
+| 岗位常见要求              | 本项目对应实现                                     | 代码位置                                |
+| ------------------- | ------------------------------------------- | ----------------------------------- |
+| 用标注工具做预标注 + 人工复核    | YOLOv8 批量预标注，Tkinter 界面点选删除、Ctrl+S 保存、方向键切图 | `AutoLabel_Tool/app.py`             |
+| 标注质检（漏标 / 越界 / 重复框） | 6 类规则：空标注、超小框、超大框、坐标越界、同类重复(IoU)、类别不均衡      | `AutoLabel_Tool/core/quality.py`    |
+| 按格式导出标注结果           | 一键导出 COCO JSON、质检问题 CSV、可视化 HTML 报告         | `AutoLabel_Tool/core/exporter.py`   |
+| 模型训练与评估             | YOLOv8n 训练、逐类 AP 报告、混淆矩阵、PR 曲线              | `Train_Pipeline/`                   |
+| 模型部署 / 推理接口         | ONNX 导出 + 推理一致性校验 + FastAPI `/predict` 接口   | `Serve_API/`                        |
+| 数据整理 / 版本管理         | 数据集自动切分、标注原文件自动备份、评估报告归档                    | `Banana_Ripeness/prepare_data.py` 等 |
 
 **面试时最想讲的一点**：标注不是单纯"画框"，而是「机器出初稿 → 人做判断 → 规则兜底 → 结果可追溯」。六类质检规则是我按标注公司真实质检口径写的，不是玩具 demo。
 
@@ -74,7 +76,7 @@ python evaluate.py
 
 > 注：源码里的 `D:\Pythonproject\_pylibs` 是作者本机的依赖目录，不是项目代码；在其他机器上按上面的 `pip install` 装好依赖即可，路径只影响 sys.path 的一行，不影响功能逻辑。
 
-## 四、关于数据规模的说明（如实写）
+## 四、关于数据规模的说明
 
 数据集共 **104 张**自建图像、4 个类别（unripe / ripe / overripe / rotten），CPU 训练 50 轮，验证集 mAP50=0.995。
 
