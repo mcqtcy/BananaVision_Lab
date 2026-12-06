@@ -14,3 +14,6 @@ runs/banana/weights/last.pt
 out/
 logs/
 *.class
+
+# analysis db
+分析/banana.db

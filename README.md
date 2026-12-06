@@ -11,6 +11,8 @@
 | `Train_Pipeline/` | 评估（逐类 AP、PR 曲线、混淆矩阵）与 ONNX 导出 | Python |
 | `Serve_API/` | 推理服务（FastAPI + ONNX Runtime） | Python |
 | `Serve_API_Java/` | 同一接口的 Java 实现（`com.sun.net.httpserver`，无第三方依赖） | Java |
+| `分析/` | 标注数据入库（sqlite）+ SQL 统计 + 数据分析报告 | Python / SQL |
+| `测试/` | 测试用例与缺陷记录（16 条用例、6 条缺陷，含 3 条已修复回归） | — |
 | `项目文档/` | 项目概况、标注规范、质检报告 | — |
 | `label_audit.py` | 标注质检命令行工具（纯标准库） | Python |
 
@@ -61,6 +63,8 @@ Python 3.8 · Tkinter · YOLOv8 (ultralytics) · OpenCV/PIL · ONNX Runtime · F
 - [项目文档/项目说明.md](项目文档/项目说明.md)：目标、做法、数据、已知问题
 - [项目文档/标注规范.md](项目文档/标注规范.md)：4 类判定依据与边界处理
 - [项目文档/质检报告.md](项目文档/质检报告.md)：质检结果与阈值校准过程
+- [分析/数据分析报告.md](分析/数据分析报告.md)：SQL 统计、阈值敏感度、类别与尺度耦合
+- [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)：16 条用例、6 条缺陷
 
 ---
 
