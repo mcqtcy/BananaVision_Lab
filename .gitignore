@@ -9,3 +9,8 @@ train_log*.txt
 .DS_Store
 output/*.html
 runs/banana/weights/last.pt
+
+# java service build output
+out/
+logs/
+*.class

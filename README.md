@@ -18,6 +18,7 @@
 | 按格式导出标注结果           | 一键导出 COCO JSON、质检问题 CSV、可视化 HTML 报告         | `AutoLabel_Tool/core/exporter.py`   |
 | 模型训练与评估             | YOLOv8n 训练、逐类 AP 报告、混淆矩阵、PR 曲线              | `Train_Pipeline/`                   |
 | 模型部署 / 推理接口         | ONNX 导出 + 推理一致性校验 + FastAPI `/predict` 接口   | `Serve_API/`                        |
+| Java 侧同接口实现           | JDK HttpServer + HttpClient，零第三方依赖，带请求日志与统计 | `Serve_API_Java/`                   |
 | 数据整理 / 版本管理         | 数据集自动切分、标注原文件自动备份、评估报告归档                    | `Banana_Ripeness/prepare_data.py` 等 |
 
 **面试时最想讲的一点**：标注不是单纯"画框"，而是「机器出初稿 → 人做判断 → 规则兜底 → 结果可追溯」。六类质检规则是我按标注公司真实质检口径写的，不是玩具 demo。
@@ -45,11 +46,15 @@ BananaVision_Lab/
 ├── Train_Pipeline/     # ③ 评估 + ONNX 导出
 │   ├── evaluate.py             # 逐类 AP、混淆矩阵、PR 曲线
 │   └── export_onnx.py          # ONNX 导出 + 推理一致性校验
-└── Serve_API/          # ④ FastAPI 推理服务
-    ├── main.py                 # /health、/predict、/
-    ├── model.onnx
-    ├── test_client.py
-    └── 启动服务.bat
+├── Serve_API/          # ④ FastAPI 推理服务
+│   ├── main.py                 # /health、/predict、/
+│   ├── model.onnx
+│   ├── test_client.py
+│   └── 启动服务.bat
+└── Serve_API_Java/     # ⑤ 同一接口的 Java 实现（JDK 21，零第三方依赖）
+    ├── src/banana/api/         # 路由、转发、统计、CSV 日志
+    ├── build+start.bat
+    └── README.md
 ```
 
 ## 三、快速开始
