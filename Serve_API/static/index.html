@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香蕉成熟度检测</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 16px 48px;
+    background: #f5f6f8; color: #1f2933;
+    font-family: "Microsoft YaHei", "PingFang SC", -apple-system, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: 1px; }
+  .sub { margin: 0 0 24px; color: #616e7c; font-size: 15px; line-height: 1.7; }
+  .sub b { color: #1f2933; }
+  .card {
+    background: #fff; border-radius: 14px; padding: 22px;
+    box-shadow: 0 1px 3px rgba(31, 41, 51, .08); margin-bottom: 18px;
+  }
+  .drop {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; min-height: 150px; padding: 24px;
+    border: 2px dashed #cbd2d9; border-radius: 12px;
+    cursor: pointer; text-align: center; transition: border-color .2s, background .2s;
+  }
+  .drop:hover { border-color: #2f9e44; background: #f4fbf6; }
+  .drop-title { font-size: 16px; font-weight: 600; color: #2f9e44; }
+  .drop-hint { font-size: 13px; color: #9aa5b1; }
+  .actions { display: flex; gap: 10px; margin-top: 16px; }
+  button {
+    border: 0; border-radius: 9px; padding: 11px 22px;
+    font-size: 15px; font-family: inherit; cursor: pointer;
+  }
+  #go { background: #2f9e44; color: #fff; font-weight: 600; }
+  #go:hover:not(:disabled) { background: #27863a; }
+  #go:disabled { background: #cbd2d9; cursor: not-allowed; }
+  #reset { background: #eef1f4; color: #52606d; }
+  #reset:hover { background: #e1e6ea; }
+  .msg { margin: 12px 0 0; font-size: 14px; color: #c92a2a; min-height: 20px; }
+  .result-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .result-head h2 { font-size: 18px; margin: 0; }
+  .meta { font-size: 13px; color: #7b8794; }
+  .preview { position: relative; line-height: 0; border-radius: 10px; overflow: hidden; background: #f0f2f4; }
+  .preview img { width: 100%; display: block; }
+  .preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .list { list-style: none; margin: 14px 0 0; padding: 0; }
+  .det {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 10px 4px; border-bottom: 1px solid #eef1f4; font-size: 14px;
+  }
+  .det:last-child { border-bottom: 0; }
+  .badge { width: 10px; height: 10px; border-radius: 50%; background: var(--c, #e03131); flex: none; }
+  .cls { font-weight: 600; }
+  .conf { color: #2f9e44; font-weight: 600; }
+  .box { margin-left: auto; color: #9aa5b1; font-size: 12px; }
+  .empty { padding: 14px 4px; color: #9aa5b1; font-size: 14px; }
+  .note { margin: 10px 0 0; font-size: 12px; color: #9aa5b1; }
+  footer { text-align: center; font-size: 12px; color: #9aa5b1; line-height: 2; }
+  footer a { color: #2f9e44; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  @media (max-width: 520px) {
+    body { padding-top: 20px; }
+    h1 { font-size: 23px; }
+    .box { width: 100%; margin-left: 26px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>香蕉成熟度检测</h1>
+    <p class="sub">上传一张香蕉图片，自动识别 <b>未熟 / 成熟 / 过熟 / 腐烂</b>，并在图上标出位置。</p>
+  </header>
+
+  <section class="card">
+    <label class="drop" for="file">
+      <input id="file" type="file" accept="image/*" hidden>
+      <span class="drop-title">点击选择图片</span>
+      <span class="drop-hint">支持 jpg / png，建议一根香蕉、主体完整、背景干净</span>
+    </label>
+    <div class="actions">
+      <button id="go" disabled>开始检测</button>
+      <button id="reset" hidden>换一张</button>
+    </div>
+    <p class="msg" id="msg"></p>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div class="result-head">
+      <h2>检测结果</h2>
+      <span class="meta" id="meta"></span>
+    </div>
+    <div class="preview">
+      <img id="img" alt="待检测图片预览">
+      <canvas id="cv"></canvas>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="note">仅显示置信度 25% 以上的结果</p>
+  </section>
+
+  <footer>
+    模型 YOLOv8 · 推理 ONNX Runtime（CPU）<br>
+    <a href="/docs">开发者接口文档</a> ·
+    <a href="/health">服务状态</a>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var CN = { unripe: '未熟', ripe: '成熟', overripe: '过熟', rotten: '腐烂' };
+  var COLOR = { unripe: '#2f9e44', ripe: '#d4a017', overripe: '#e8590c', rotten: '#7f5539' };
+
+  var fileInput = document.getElementById('file');
+  var go = document.getElementById('go');
+  var reset = document.getElementById('reset');
+  var msg = document.getElementById('msg');
+  var result = document.getElementById('result');
+  var img = document.getElementById('img');
+  var cv = document.getElementById('cv');
+  var list = document.getElementById('list');
+  var meta = document.getElementById('meta');
+
+  var currentFile = null;
+  var lastDets = [];
+
+  function clearCanvas() {
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+  }
+
+  function draw() {
+    if (!img.naturalWidth) return;
+    cv.width = img.naturalWidth;
+    cv.height = img.naturalHeight;
+    var ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var lw = Math.max(2, Math.round(cv.width / 320));
+    lastDets.forEach(function (d) {
+      var b = d.bbox_xyxy;
+      ctx.strokeStyle = COLOR[d.class_name] || '#e03131';
+      ctx.lineWidth = lw;
+      ctx.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]);
+    });
+  }
+
+  function render(data) {
+    lastDets = data.detections || [];
+    meta.textContent = '检测到 ' + lastDets.length + ' 个目标 · 用时 ' + data.inference_ms + ' 毫秒';
+    list.innerHTML = '';
+
+    if (!lastDets.length) {
+      list.innerHTML = '<li class="empty">没有检测到香蕉。试试光线更亮、背景更干净的图片。</li>';
+      clearCanvas();
+      return;
+    }
+
+    lastDets.forEach(function (d) {
+      var li = document.createElement('li');
+      li.className = 'det';
+      var name = CN[d.class_name] || d.class_name;
+      var color = COLOR[d.class_name] || '#e03131';
+      li.innerHTML =
+        '<span class="badge" style="--c:' + color + '"></span>' +
+        '<span class="cls">' + name + '</span>' +
+        '<span class="conf">' + (d.confidence * 100).toFixed(1) + '%</span>' +
+        '<span class="box">框 [' + d.bbox_xyxy.join(', ') + ']</span>';
+      list.appendChild(li);
+    });
+
+    if (img.complete) draw(); else img.onload = draw;
+  }
+
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files[0];
+    if (!f) return;
+    currentFile = f;
+    lastDets = [];
+    result.hidden = false;
+    list.innerHTML = '';
+    meta.textContent = '';
+    msg.textContent = '';
+    clearCanvas();
+    img.src = URL.createObjectURL(f);
+    go.disabled = false;
+    reset.hidden = false;
+  });
+
+  go.addEventListener('click', function () {
+    if (!currentFile) return;
+    go.disabled = true;
+    go.textContent = '检测中…';
+    msg.textContent = '';
+
+    var fd = new FormData();
+    fd.append('file', currentFile);
+
+    fetch('/predict', { method: 'POST', body: fd })
+      .then(function (res) {
+        return res.json().then(function (data) {
+          if (!res.ok) throw new Error(data.error || '请求失败');
+          return data;
+        });
+      })
+      .then(render)
+      .catch(function (e) {
+        msg.textContent = '检测失败：' + e.message;
+      })
+      .then(function () {
+        go.disabled = false;
+        go.textContent = '开始检测';
+      });
+  });
+
+  reset.addEventListener('click', function () {
+    fileInput.value = '';
+    currentFile = null;
+    lastDets = [];
+    img.removeAttribute('src');
+    result.hidden = true;
+    list.innerHTML = '';
+    meta.textContent = '';
+    msg.textContent = '';
+    clearCanvas();
+    go.disabled = true;
+    reset.hidden = true;
+  });
+})();
+</script>
+</body>
+</html>

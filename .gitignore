@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.pyo
+.idea/
+.vscode/
+*.bak
+train_log*.txt
+*.log
+.DS_Store
+output/*.html
+runs/banana/weights/last.pt

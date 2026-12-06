@@ -1,0 +1,13 @@
+# 香蕉成熟度数据集（YOLO 格式）
+# path: 数据集根目录，下面 train/val 用相对路径
+path: D:/Pythonproject/Banana_Ripeness/dataset
+train: train/images
+val: valid/images
+test: test/images
+
+# 类别名（顺序必须和 labels 里的类别 ID 一致）
+names:
+  0: unripe
+  1: ripe
+  2: overripe
+  3: rotten
