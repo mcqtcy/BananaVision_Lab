@@ -1,4 +1,8 @@
-# BananaVision Lab
+<div align="center">
+
+<img src="docs/banner.svg" alt="BananaVision Lab" width="100%">
+
+</div>
 
 104 张自建图像、4 类香蕉成熟度，打通「标注 → 质检 → 训练 → 部署」一条链路。同一条推理接口提供了两个独立实现：Python（FastAPI）与 Java（JDK 21）。
 
@@ -59,6 +63,13 @@ java -cp out banana.api.Main        # 默认 8081
 Python 3.8 · Tkinter · YOLOv8 (ultralytics) · OpenCV/PIL · ONNX Runtime · FastAPI · Java 21（`com.sun.net.httpserver`、`java.net.http`）
 
 ## 文档
+
+**接口与规则（新增，读这两篇就够上手）**
+
+- [docs/api.md](docs/api.md)：两个推理服务的接口契约、请求/响应字段、8 个错误码分别意味着什么、ONNX 一致性校验方法
+- [docs/audit-rules.md](docs/audit-rules.md)：6 条质检规则的判据与命中含义、阈值从 0.80 校准到 0.92 的完整过程、这套规则查不出的东西
+
+**过程记录**
 
 - [项目文档/项目说明.md](项目文档/项目说明.md)：目标、做法、数据、已知问题
 - [项目文档/标注规范.md](项目文档/标注规范.md)：4 类判定依据与边界处理
