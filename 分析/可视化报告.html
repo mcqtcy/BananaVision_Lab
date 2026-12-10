@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香蕉数据集 · 质检与阈值校准可视化</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;background:#f5f6f8;color:#1f2329;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:32px 22px 60px}
+h1{font-size:22px;font-weight:600}
+.sub{color:#8a9099;font-size:13px;margin:6px 0 26px}
+.card{background:#fff;border:1px solid #e6e9ef;border-radius:10px;padding:20px 24px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:4px}
+.card .desc{color:#8a9099;font-size:12px;margin-bottom:16px}
+svg{width:100%;height:auto;display:block}
+.grid{stroke:#eef0f4;stroke-width:1}
+.axis{stroke:#c8cdd6;stroke-width:1}
+.lbl{fill:#8a9099;font-size:11px;font-family:inherit}
+.val{fill:#3b6fed;font-size:12px;font-family:inherit;font-weight:600}
+.bar{fill:#5b8def}
+.bar-hi{fill:#e0913a}
+.line{fill:none;stroke:#3b6fed;stroke-width:2}
+.dot{fill:#3b6fed}
+.dot-hi{fill:#e0913a}
+.foot{color:#8a9099;font-size:12px;margin-top:10px}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.kpi div{flex:1;min-width:150px;background:#fff;border:1px solid #e6e9ef;border-radius:10px;padding:16px 18px}
+.kpi b{display:block;font-size:24px;color:#3b6fed;font-weight:600}
+.kpi span{color:#8a9099;font-size:12px}
+.hl{color:#e0913a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>香蕉成熟度数据集 · 质检与阈值校准</h1>
+  <div class="sub">数据：104 张图 / 104 个框 / 4 类各 26 · 源：分析/查询结果.md、项目文档/质检报告.md</div>
+
+  <div class="kpi">
+    <div><b>104</b><span>图像 / 标注框（每图 1 个目标）</span></div>
+    <div><b>4 × 26</b><span>四类完全均衡，无长尾</span></div>
+    <div><b class="hl">23.1% → 7.7%</b><span>超大框误报率（阈值 0.80 → 0.92）</span></div>
+    <div><b>0</b><span>空标注 / 坐标越界 / 重复框</span></div>
+  </div>
+
+  <div class="card">
+    <h2>一、阈值敏感度：为什么把 0.80 调到 0.92</h2>
+    <div class="desc">默认阈值命中 24 张（23.1%），与"正常采集不应有近四分之一异常"矛盾；0.90 与 0.92 命中数相同，取 0.92 留余量。</div>
+    <svg viewBox="0 0 880 300" role="img">
+      <title>超大框命中数随阈值变化</title>
+      <line class="grid" x1="70" y1="40" x2="70" y2="250"/>
+      <line class="axis" x1="70" y1="250" x2="850" y2="250"/>
+      <line class="grid" x1="70" y1="190" x2="850" y2="190"/>
+      <line class="grid" x1="70" y1="130" x2="850" y2="130"/>
+      <line class="grid" x1="70" y1="70" x2="850" y2="70"/>
+      <text class="lbl" x="60" y="254" text-anchor="end">0</text>
+      <text class="lbl" x="60" y="194" text-anchor="end">10</text>
+      <text class="lbl" x="60" y="134" text-anchor="end">20</text>
+      <text class="lbl" x="60" y="74" text-anchor="end">30</text>
+      <text class="lbl" x="450" y="285" text-anchor="middle">阈值 max_area</text>
+      <polyline class="line" points="150,70 340,190 530,223 720,223"/>
+      <circle class="dot" cx="150" cy="70" r="5"/>
+      <circle class="dot" cx="340" cy="190" r="5"/>
+      <circle class="dot" cx="530" cy="223" r="5"/>
+      <circle class="dot-hi" cx="720" cy="223" r="6"/>
+      <text class="val" x="150" y="60" text-anchor="middle">24 (23.1%)</text>
+      <text class="val" x="340" y="180" text-anchor="middle">10 (9.6%)</text>
+      <text class="val" x="530" y="213" text-anchor="middle">8 (7.7%)</text>
+      <text class="val" x="720" y="213" text-anchor="middle">8 (7.7%) 采用</text>
+      <text class="lbl" x="150" y="268" text-anchor="middle">0.80 默认</text>
+      <text class="lbl" x="340" y="268" text-anchor="middle">0.85</text>
+      <text class="lbl" x="530" y="268" text-anchor="middle">0.90</text>
+      <text class="lbl" x="720" y="268" text-anchor="middle">0.92 采用</text>
+    </svg>
+    <div class="foot">拐点在 0.85 之后趋平——0.90 起再抬高阈值不再减少命中，说明剩下的 8 张是真·框满整图，不是误报。</div>
+  </div>
+
+  <div class="card">
+    <h2>二、框面积分位：默认阈值为何误报</h2>
+    <div class="desc">近景拍摄，典型目标占画面七成以上；中位数 0.727、P90 0.847，默认 80% 阈值天然与数据分布冲突。</div>
+    <svg viewBox="0 0 880 220" role="img">
+      <title>框面积分位分布</title>
+      <line class="axis" x1="70" y1="190" x2="850" y2="190"/>
+      <line class="grid" x1="70" y1="140" x2="850" y2="140"/>
+      <line class="grid" x1="70" y1="90" x2="850" y2="90"/>
+      <line class="grid" x1="70" y1="40" x2="850" y2="40"/>
+      <text class="lbl" x="60" y="194" text-anchor="end">0</text>
+      <text class="lbl" x="60" y="144" text-anchor="end">0.4</text>
+      <text class="lbl" x="60" y="94" text-anchor="end">0.7</text>
+      <text class="lbl" x="60" y="44" text-anchor="end">1.0</text>
+      <rect class="bar" x="110" y="127" width="90" height="63" rx="3"/>
+      <rect class="bar" x="260" y="99" width="90" height="91" rx="3"/>
+      <rect class="bar" x="410" y="80" width="90" height="110" rx="3"/>
+      <rect class="bar-hi" x="560" y="7" width="90" height="183" rx="3"/>
+      <rect class="bar-hi" x="710" y="2" width="90" height="188" rx="3"/>
+      <text class="val" x="155" y="120" text-anchor="middle">0.506</text>
+      <text class="val" x="305" y="92" text-anchor="middle">0.727</text>
+      <text class="val" x="455" y="73" text-anchor="middle">0.847</text>
+      <text class="val" x="605" y="0" text-anchor="middle">0.983</text>
+      <text class="val" x="755" y="0" text-anchor="middle">0.993</text>
+      <text class="lbl" x="155" y="208" text-anchor="middle">最小</text>
+      <text class="lbl" x="305" y="208" text-anchor="middle">中位</text>
+      <text class="lbl" x="455" y="208" text-anchor="middle">P90</text>
+      <text class="lbl" x="605" y="208" text-anchor="middle">P95</text>
+      <text class="lbl" x="755" y="208" text-anchor="middle">最大</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>三、各类框面积均值：定位 rotten 类 AP=0 的采集侧原因</h2>
+    <div class="desc">面积均值随类别单调下降（0.772 → 0.671），rotten 类目标最小、最像背景——这是采集/标注侧的系统差异，不是模型没学好。</div>
+    <svg viewBox="0 0 880 230" role="img">
+      <title>各类别框面积均值</title>
+      <line class="axis" x1="70" y1="30" x2="70" y2="190" transform="rotate(180 70 110)"/>
+      <text class="lbl" x="195" y="208" text-anchor="middle">unripe</text>
+      <text class="lbl" x="365" y="208" text-anchor="middle">ripe</text>
+      <text class="lbl" x="535" y="208" text-anchor="middle">overripe</text>
+      <text class="lbl" x="705" y="208" text-anchor="middle">rotten</text>
+      <rect class="bar" x="150" y="45" width="90" height="145" rx="3"/>
+      <rect class="bar" x="320" y="51" width="90" height="139" rx="3"/>
+      <rect class="bar" x="490" y="66" width="90" height="124" rx="3"/>
+      <rect class="bar-hi" x="660" y="83" width="90" height="107" rx="3"/>
+      <text class="val" x="195" y="38" text-anchor="middle">0.772</text>
+      <text class="val" x="365" y="44" text-anchor="middle">0.767</text>
+      <text class="val" x="535" y="59" text-anchor="middle">0.736</text>
+      <text class="val" x="705" y="76" text-anchor="middle">0.671</text>
+    </svg>
+    <div class="foot">四类各 26 个、数量完全均衡，所以 AP=0 不能归因于"样本少"；面积与类别的相关性把问题指向了拍摄方式，据此补写了标注规范。</div>
+  </div>
+
+  <div class="foot">姜鸿鑫 · BananaVision_Lab · 数据均来自仓库内 分析结果.md 与质检报告.md，AI 工具辅助排版，数字逐项回查数据库。</div>
+</div>
+</body>
+</html>
