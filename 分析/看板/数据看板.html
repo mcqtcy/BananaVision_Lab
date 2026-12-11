@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>香蕉数据集 · 数据质量看板</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC",Arial,sans-serif;background:#f5f6f8;color:#1f2329;line-height:1.6}
+.wrap{max-width:1000px;margin:0 auto;padding:32px 22px 60px}
+h1{font-size:22px;font-weight:600}
+.sub{color:#8a9099;font-size:13px;margin:6px 0 24px}
+.kpi{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.kpi div{flex:1;min-width:150px;background:#fff;border:1px solid #e6e9ef;border-radius:10px;padding:16px 18px}
+.kpi b{display:block;font-size:24px;color:#3b6fed;font-weight:600}
+.kpi span{color:#8a9099;font-size:12px}
+.kpi .warn b{color:#e0913a}
+.card{background:#fff;border:1px solid #e6e9ef;border-radius:10px;padding:20px 24px;margin-bottom:18px}
+.card h2{font-size:15px;font-weight:600;margin-bottom:4px}
+.card .desc{color:#8a9099;font-size:12px;margin-bottom:16px}
+svg{width:100%;height:auto;display:block}
+.grid{stroke:#eef0f4;stroke-width:1}
+.axis{stroke:#c8cdd6;stroke-width:1}
+.lbl{fill:#8a9099;font-size:11px;font-family:inherit}
+.val{fill:#3b6fed;font-size:12px;font-family:inherit;font-weight:600}
+.val-w{fill:#e0913a;font-size:12px;font-family:inherit;font-weight:600}
+.bar{fill:#5b8def}
+.bar-hi{fill:#e0913a}
+.bar-lo{fill:#b9c3d4}
+.line{fill:none;stroke:#3b6fed;stroke-width:2}
+.dot{fill:#3b6fed}
+.dot-hi{fill:#e0913a}
+.foot{color:#8a9099;font-size:12px;margin-top:10px}
+.flag{display:inline-block;font-size:11px;color:#b35c00;background:#fff2e0;border:1px solid #ffd9a6;border-radius:4px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+th,td{border-bottom:1px solid #eef0f4;padding:8px 10px;text-align:left}
+th{color:#8a9099;font-weight:500;background:#fafbfc}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>香蕉成熟度数据集 · 数据质量看板</h1>
+  <div class="sub">数据源：分析/banana.db（SQLite）· 104 图 / 104 框 / 4 类 · 看板数字由 queries.sql 逐条查出，非手工填写</div>
+
+  <div class="kpi">
+    <div><b>104 / 104</b><span>图像 / 标注框（每图 1 个目标）</span></div>
+    <div><b>4 × 26</b><span>类别完全均衡（各 25.0%）</span></div>
+    <div class="warn"><b>96 / 4 / 4</b><span>train / valid / test 划分 <span class="flag">测试集过小</span></span></div>
+    <div><b>0</b><span>空标注 / 坐标越界 / 同图重复框</span></div>
+  </div>
+
+  <div class="card">
+    <h2>一、类别分布：四类均衡，无长尾</h2>
+    <div class="desc">unripe / ripe / overripe / rotten 各 26 个框，占比均 25.0%。均衡意味着后面"rotten 类 AP=0"不能归因于样本少。</div>
+    <svg viewBox="0 0 880 230" role="img">
+      <title>四类标注框数量</title>
+      <line class="axis" x1="70" y1="190" x2="850" y2="190"/>
+      <line class="grid" x1="70" y1="140" x2="850" y2="140"/>
+      <line class="grid" x1="70" y1="90" x2="850" y2="90"/>
+      <line class="grid" x1="70" y1="40" x2="850" y2="40"/>
+      <text class="lbl" x="60" y="194" text-anchor="end">0</text>
+      <text class="lbl" x="60" y="144" text-anchor="end">10</text>
+      <text class="lbl" x="60" y="94" text-anchor="end">20</text>
+      <text class="lbl" x="60" y="44" text-anchor="end">30</text>
+      <rect class="bar" x="130" y="60" width="100" height="130" rx="3"/>
+      <rect class="bar" x="300" y="60" width="100" height="130" rx="3"/>
+      <rect class="bar" x="470" y="60" width="100" height="130" rx="3"/>
+      <rect class="bar" x="640" y="60" width="100" height="130" rx="3"/>
+      <text class="val" x="180" y="52" text-anchor="middle">26 (25.0%)</text>
+      <text class="val" x="350" y="52" text-anchor="middle">26 (25.0%)</text>
+      <text class="val" x="520" y="52" text-anchor="middle">26 (25.0%)</text>
+      <text class="val" x="690" y="52" text-anchor="middle">26 (25.0%)</text>
+      <text class="lbl" x="180" y="210" text-anchor="middle">unripe</text>
+      <text class="lbl" x="350" y="210" text-anchor="middle">ripe</text>
+      <text class="lbl" x="520" y="210" text-anchor="middle">overripe</text>
+      <text class="lbl" x="690" y="210" text-anchor="middle">rotten</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>二、子集划分：测试集只有 4 张 <span class="flag">数据质量风险</span></h2>
+    <div class="desc">96 / 4 / 4。测试集 4 张，一条样本即 25 个百分点，指标只能验证链路，不能作为性能结论。</div>
+    <svg viewBox="0 0 880 210" role="img">
+      <title>训练/验证/测试子集的图片数</title>
+      <text class="lbl" x="70" y="52" text-anchor="end">train</text>
+      <rect class="bar" x="90" y="36" width="620" height="30" rx="3"/>
+      <text class="val" x="720" y="57">96 张</text>
+      <text class="lbl" x="70" y="112" text-anchor="end">valid</text>
+      <rect class="bar-lo" x="90" y="96" width="26" height="30" rx="3"/>
+      <text class="val" x="128" y="117">4 张</text>
+      <text class="lbl" x="70" y="172" text-anchor="end">test</text>
+      <rect class="bar-hi" x="90" y="156" width="26" height="30" rx="3"/>
+      <text class="val-w" x="128" y="177">4 张（仅验链路）</text>
+      <line class="axis" x1="90" y1="28" x2="90" y2="196"/>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>三、阈值敏感度：0.80 → 0.92，误报 23.1% → 7.7%</h2>
+    <div class="desc">默认 0.80 命中 24 张，与"正常采集不该近四分之一异常"矛盾；0.90 起命中数不再下降，说明剩下 8 张是真·框满整图。</div>
+    <svg viewBox="0 0 880 300" role="img">
+      <title>超大框命中数随阈值变化</title>
+      <line class="axis" x1="70" y1="250" x2="850" y2="250"/>
+      <line class="grid" x1="70" y1="190" x2="850" y2="190"/>
+      <line class="grid" x1="70" y1="130" x2="850" y2="130"/>
+      <line class="grid" x1="70" y1="70" x2="850" y2="70"/>
+      <text class="lbl" x="60" y="254" text-anchor="end">0</text>
+      <text class="lbl" x="60" y="194" text-anchor="end">10</text>
+      <text class="lbl" x="60" y="134" text-anchor="end">20</text>
+      <text class="lbl" x="60" y="74" text-anchor="end">30</text>
+      <polyline class="line" points="150,106 340,190 530,202 720,202"/>
+      <circle class="dot" cx="150" cy="106" r="5"/>
+      <circle class="dot" cx="340" cy="190" r="5"/>
+      <circle class="dot" cx="530" cy="202" r="5"/>
+      <circle class="dot-hi" cx="720" cy="202" r="6"/>
+      <text class="val" x="150" y="96" text-anchor="middle">24 (23.1%)</text>
+      <text class="val" x="340" y="180" text-anchor="middle">10 (9.6%)</text>
+      <text class="val" x="530" y="192" text-anchor="middle">8 (7.7%)</text>
+      <text class="val" x="720" y="192" text-anchor="middle">8 (7.7%) 采用</text>
+      <text class="lbl" x="150" y="272" text-anchor="middle">0.80 默认</text>
+      <text class="lbl" x="340" y="272" text-anchor="middle">0.85</text>
+      <text class="lbl" x="530" y="272" text-anchor="middle">0.90</text>
+      <text class="lbl" x="720" y="272" text-anchor="middle">0.92 采用</text>
+    </svg>
+  </div>
+
+  <div class="card">
+    <h2>四、各类面积均值：定位 rotten 类 AP=0 的采集侧根因</h2>
+    <div class="desc">面积均值随类别单调下降 0.772 → 0.767 → 0.736 → 0.671，rotten 目标最小、最像背景。四类各 26 个月数量均衡，所以这是"类别—尺度耦合"，不是模型没学好。</div>
+    <svg viewBox="0 0 880 230" role="img">
+      <title>各类别框面积均值</title>
+      <line class="axis" x1="70" y1="190" x2="850" y2="190"/>
+      <line class="grid" x1="70" y1="140" x2="850" y2="140"/>
+      <line class="grid" x1="70" y1="90" x2="850" y2="90"/>
+      <text class="lbl" x="60" y="194" text-anchor="end">0</text>
+      <text class="lbl" x="60" y="144" text-anchor="end">0.3</text>
+      <text class="lbl" x="60" y="94" text-anchor="end">0.6</text>
+      <rect class="bar" x="150" y="66" width="100" height="124" rx="3"/>
+      <rect class="bar" x="320" y="67" width="100" height="123" rx="3"/>
+      <rect class="bar" x="490" y="72" width="100" height="118" rx="3"/>
+      <rect class="bar-hi" x="660" y="83" width="100" height="107" rx="3"/>
+      <text class="val" x="200" y="58" text-anchor="middle">0.772</text>
+      <text class="val" x="370" y="59" text-anchor="middle">0.767</text>
+      <text class="val" x="540" y="64" text-anchor="middle">0.736</text>
+      <text class="val-w" x="710" y="75" text-anchor="middle">0.671</text>
+      <text class="lbl" x="200" y="210" text-anchor="middle">unripe</text>
+      <text class="lbl" x="370" y="210" text-anchor="middle">ripe</text>
+      <text class="lbl" x="540" y="210" text-anchor="middle">overripe</text>
+      <text class="lbl" x="710" y="210" text-anchor="middle">rotten</text>
+    </svg>
+    <div class="foot">据此补写标注规范（有霉即腐坏、褐斑 30%~70% 算过熟），把"类别边界"从口头约定变成硬规则。</div>
+  </div>
+
+  <div class="card">
+    <h2>五、构图集中度：目标几乎都在画面正中</h2>
+    <div class="desc">平均中心 (0.504, 0.502)；104 个框里 101 个落在横向中央带、95 个落在纵向中央带。构图高度一致 → 换拍摄距离/角度后模型可能掉点，这是数据侧的泛化风险。</div>
+    <svg viewBox="0 0 880 150" role="img">
+      <title>目标中心位置集中度</title>
+      <text class="lbl" x="70" y="45" text-anchor="end">横向居中</text>
+      <rect class="bar" x="90" y="28" width="620" height="26" rx="3"/>
+      <rect class="bar-hi" x="90" y="28" width="602" height="26" rx="3"/>
+      <text class="val-w" x="724" y="46">101 / 104（97.1%）</text>
+      <text class="lbl" x="70" y="105" text-anchor="end">纵向居中</text>
+      <rect class="bar" x="90" y="88" width="620" height="26" rx="3"/>
+      <rect class="bar-hi" x="90" y="88" width="566" height="26" rx="3"/>
+      <text class="val-w" x="724" y="106">95 / 104（91.3%）</text>
+    </svg>
+    <div class="foot">灰条 = 全部 104 个框；橙条 = 落在画面中央区（0.4~0.6）的框。</div>
+  </div>
+
+  <div class="card">
+    <h2>六、数据质量核对表（看板口径汇总）</h2>
+    <table>
+      <tr><th>检查项</th><th class="num">结果</th><th>判定</th></tr>
+      <tr><td>图像数 / 标注框数</td><td class="num">104 / 104</td><td>每图 1 个目标，无漏标</td></tr>
+      <tr><td>类别均衡（4 类）</td><td class="num">各 26 / 25.0%</td><td>均衡，无长尾</td></tr>
+      <tr><td>子集划分 train/valid/test</td><td class="num">96 / 4 / 4</td><td><span class="flag">测试集过小，指标仅验链路</span></td></tr>
+      <tr><td>空标注 / 坐标越界 / 重复框</td><td class="num">0 / 0 / 0</td><td>通过</td></tr>
+      <tr><td>超大框（阈值 0.92）</td><td class="num">8 张（7.7%）</td><td>真·框满整图，非误报</td></tr>
+      <tr><td>框面积分位 P50 / P90</td><td class="num">0.727 / 0.847</td><td>近景拍摄，与默认 0.80 阈值冲突</td></tr>
+      <tr><td>构图集中度（中央区）</td><td class="num">横 97.1% / 纵 91.3%</td><td>采集方式单一，泛化风险</td></tr>
+    </table>
+  </div>
+
+  <div class="foot">姜鸿鑫 · BananaVision_Lab · 看板数字全部来自 分析/banana.db，由 queries.sql 查询得出；SVG 手写，零第三方依赖，离线可打开。</div>
+</div>
+</body>
+</html>

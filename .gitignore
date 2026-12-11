@@ -17,3 +17,4 @@ logs/
 
 # analysis db
 分析/banana.db
+分析/爬虫/crawler.db

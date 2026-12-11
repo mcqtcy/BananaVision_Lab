@@ -20,7 +20,7 @@ from ultralytics import YOLO
 BASE_DIR = Path(__file__).resolve().parent
 DATA_YAML = BASE_DIR.parent / 'Banana_Ripeness' / 'data.yaml'
 
-# ---- 数据增强配置（面试可逐条讲） ----
+# ---- 数据增强配置 ----
 AUGMENT = dict(
     hsv_h=0.015,      # 色调抖动 ±1.5%：香蕉靠黄绿区分成熟度，调大了会把未熟染成过熟
     hsv_s=0.7,        # 饱和度：实拍光照变化大，放开增强鲁棒性
