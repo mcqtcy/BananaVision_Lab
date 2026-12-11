@@ -3,7 +3,7 @@
 导出模块
   - to_coco   : 转 COCO 格式 JSON（标注公司对接平台通用格式）
   - to_csv    : 质检报告 CSV，可直接给组长/客户看
-  - to_html   : 质检报告 HTML（可视化，截图放简历用）
+  - to_html   : 质检报告 HTML（可视化，可直接归档或附在周报里）
 """
 import os
 import json
@@ -67,7 +67,7 @@ def to_csv(scan_result, out_path='output/质检报告.csv'):
 
 
 def to_html(scan_result, images_dir, out_path='output/质检报告.html'):
-    """生成可视化质检报告（可直接截图放进简历/周报）"""
+    """生成可视化质检报告（可直接归档或附在周报里）"""
     s = scan_result['summary']
     cd = scan_result['class_dist']
     rows = ''.join(
