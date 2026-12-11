@@ -13,7 +13,7 @@
 | `Train_Pipeline/` | 评估（逐类 AP、PR 曲线、混淆矩阵）、ONNX 导出 | Python |
 | `Serve_API/` | 推理服务，FastAPI + ONNX Runtime | Python |
 | `Serve_API_Java/` | 同一接口的 Java 版，用 `com.sun.net.httpserver`，不带第三方依赖 | Java |
-| `分析/` | 标注数据入 SQLite、SQL 统计、数据分析报告 | Python / SQL |
+| `分析/` | 标注数据入 SQLite、SQL 统计、数据分析报告、数据看板、数仓分层（ODS→DWD→ADS）、公开数据采集脚本 | Python / SQL |
 | `测试/` | 16 条用例、6 条缺陷（3 条已修并回归、3 条没修） | — |
 | `项目文档/` | 项目说明、标注规范、质检报告 | — |
 | `label_audit.py` | 质检命令行工具，纯标准库 | Python |
@@ -74,8 +74,12 @@ Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、F
 - [项目文档/项目说明.md](项目文档/项目说明.md)
 - [项目文档/标注规范.md](项目文档/标注规范.md)
 - [项目文档/质检报告.md](项目文档/质检报告.md)
+- [分析/README.md](分析/README.md)：分析目录索引与数据流
 - [分析/数据分析报告.md](分析/数据分析报告.md)
 - [分析/可视化报告.html](分析/可视化报告.html)：把阈值敏感度、面积分位、各类面积均值画成图，浏览器直接打开，无依赖
+- [分析/看板/数据看板.html](分析/看板/数据看板.html)：数据质量看板（类别均衡、子集划分、阈值敏感度、构图集中度），6 张卡的数字全部由 `queries.sql` 从 `banana.db` 查出，SVG 手写、离线可开
+- [分析/数仓/README.md](分析/数仓/README.md)：把原始标注拆成 ODS / DWD / ADS 三层，DWD 里带数据质量校验视图，ADS 出 5 张指标表供看板直接读；脚本 [`数仓/warehouse_layers.sql`](分析/数仓/warehouse_layers.sql) 可直接 `sqlite3 banana.db < 数仓/warehouse_layers.sql` 跑
+- [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
 - [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)
 
 ---
