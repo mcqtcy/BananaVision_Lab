@@ -6,7 +6,7 @@
 
 ## 一键启动
 
-双击根目录 `启动.bat`，默认打开半自动标注工具；脚本使用本机 Fruit_env 环境，不下载依赖。
+双击根目录 `启动.bat`，默认打开半自动标注工具；脚本自动查找带 tkinter / PIL / yaml 的 Python 解释器，不下载依赖。需要指定环境时设环境变量 `BANANA_PY=path\to\python.exe`。
 
 | 入口 | 内容 |
 |---|---|
@@ -29,7 +29,7 @@
 | `分析/` | 标注数据入 SQLite、SQL 统计、数据分析报告、数据看板、数仓分层（ODS→DWD→ADS）、公开数据采集脚本 | Python / SQL |
 | `测试/` | 16 条用例、6 条缺陷（3 条已修并回归、3 条没修） | — |
 | `项目文档/` | 项目说明、接口契约、标注规范、质检规则、质检报告 | — |
-| `label_audit.py` | 质检命令行工具，纯标准库 | Python |
+| `tools/label_audit.py` | 质检命令行工具，纯标准库 | Python |
 
 ## 两个推理服务是什么关系
 
@@ -50,7 +50,7 @@ pip install ultralytics fastapi uvicorn onnxruntime pillow numpy
 python AutoLabel_Tool/app.py        # 标注工具（GUI）
 python Train_Pipeline/evaluate.py   # 评估
 python Serve_API/main.py            # 推理服务，默认 8000
-python label_audit.py Banana_Ripeness/dataset --max-area 0.92   # 质检，不用装依赖
+python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92   # 质检，不用装依赖
 ```
 
 Java（JDK 17 及以上，本机 JDK 21）：
