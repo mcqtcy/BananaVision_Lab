@@ -54,13 +54,32 @@ class App(object):
         self._build_ui()
         self._bind_keys()
 
+    # ---------------- 路径探测 ----------------
+    def _default_dataset_dir(self):
+        """自动定位演示数据集，避免把开发机的绝对路径写进程序。
+
+        依次找：脚本同目录的 demo_dataset/images、上级的演示目录、demo_dataset 本身。
+        都不存在则留空，让用户用「浏览」选择，保证换台机器也能直接跑。
+        """
+        here = os.path.dirname(os.path.abspath(__file__))
+        candidates = [
+            os.path.join(here, 'demo_dataset', 'images'),
+            os.path.join(here, 'demo_dataset'),
+            os.path.join(here, '..', 'dataset', 'train', 'images'),
+        ]
+        for c in candidates:
+            c = os.path.abspath(c)
+            if os.path.isdir(c):
+                return c
+        return ''
+
     # ---------------- UI ----------------
     def _build_ui(self):
         top = ttk.Frame(self.root, padding=(10, 8))
         top.pack(side=tk.TOP, fill=tk.X)
 
         ttk.Label(top, text='数据集图片目录：', font=FONT_B).grid(row=0, column=0, sticky='w')
-        self.var_dir = tk.StringVar(value=r'D:\Pythonproject\Banana_Ripeness\dataset\train\images')
+        self.var_dir = tk.StringVar(value=self._default_dataset_dir())
         ttk.Entry(top, textvariable=self.var_dir, width=62, font=FONT).grid(row=0, column=1, padx=4)
         ttk.Button(top, text='浏览', command=self.choose_dir).grid(row=0, column=2)
         ttk.Button(top, text='加载并质检', command=self.load_dataset).grid(row=0, column=3, padx=4)
