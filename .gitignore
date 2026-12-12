@@ -15,6 +15,9 @@ out/
 logs/
 *.class
 
+# 本地质检生成物
+质检报告_auto.md
+
 # analysis db
 分析/banana.db
 分析/爬虫/crawler.db
