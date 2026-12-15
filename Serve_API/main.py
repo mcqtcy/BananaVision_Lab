@@ -153,11 +153,17 @@ def health():
     }
 
 
+ALLOWED_CONTENT_TYPES = ('image/', 'application/octet-stream')
+
+
 @app.post('/predict', summary='上传图片，检测成熟度',
           description='上传一张香蕉图片（jpg / png），返回每个目标的类别、置信度和原图坐标框。',
           tags=['检测'])
 async def predict(file: UploadFile = File(..., description='香蕉图片文件')):
     t0 = time.time()
+    ctype = (file.content_type or '').split(';')[0].strip().lower()
+    if ctype and not any(ctype.startswith(p) for p in ALLOWED_CONTENT_TYPES):
+        return JSONResponse(status_code=415, content={'error': '不支持的Content-Type，仅支持图片上传'})
     try:
         raw = await file.read()
         img = Image.open(io.BytesIO(raw)).convert('RGB')

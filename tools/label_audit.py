@@ -22,6 +22,7 @@ label_audit.py —— 标注质检命令行工具（纯标准库，不用装任�
 输出的 md 报告可直接存档，作为交付前的质量记录。
 """
 import argparse
+import csv
 import os
 import sys
 
@@ -59,13 +60,15 @@ def iou(a, b):
     return inter / union if union > 0 else 0.0
 
 
-def check_boxes(boxes, min_side, max_area, iou_thr):
-    """单张图的 5 项几何/格式检查，返回 [(类型, 级别, 说明)]"""
+def check_boxes(boxes, min_side, max_area, iou_thr, num_classes=None):
+    """单张图的几何/格式检查，返回 [(类型, 级别, 说明)]"""
     issues = []
     if not boxes:
         return [('空标注', '高', '该图没有任何标注框')]
 
     for i, (c, cx, cy, w, h) in enumerate(boxes, 1):
+        if num_classes is not None and not (0 <= c < num_classes):
+            issues.append(('类别越界', '高', '第 %d 个框类别 id=%d 超出 0..%d' % (i, c, num_classes - 1)))
         if not (0 <= cx <= 1 and 0 <= cy <= 1):
             issues.append(('坐标越界', '高', '第 %d 个框中心点越界 (%.3f, %.3f)' % (i, cx, cy)))
         if w <= 0 or h <= 0 or w > 1 or h > 1:
@@ -106,7 +109,7 @@ def percentile(sorted_vals, p):
     return sorted_vals[min(k, len(sorted_vals) - 1)]
 
 
-def audit(root, min_side, max_area, iou_thr):
+def audit(root, min_side, max_area, iou_thr, num_classes=None):
     splits = find_splits(root)
     if not splits:
         print('没在 %s 下找到 images 目录，检查一下路径。' % root)
@@ -123,7 +126,7 @@ def audit(root, min_side, max_area, iou_thr):
         for name in imgs:
             stem = os.path.splitext(name)[0]
             boxes = read_label(os.path.join(lab_dir, stem + '.txt'))
-            issues = check_boxes(boxes, min_side, max_area, iou_thr)
+            issues = check_boxes(boxes, min_side, max_area, iou_thr, num_classes=num_classes)
             s_box += len(boxes)
             if issues:
                 s_bad += 1
@@ -209,16 +212,25 @@ def build_md(r, min_side, max_area, iou_thr):
     return '\n'.join(L)
 
 
+def build_csv(r):
+    lines = [['子集', '图片', '类型', '级别', '说明']]
+    for row in r['issues']:
+        lines.append(list(row))
+    return lines
+
+
 def main():
     ap = argparse.ArgumentParser(description='YOLO 标注质检（纯标准库）')
     ap.add_argument('dataset', help='数据集根目录，或含 images/labels 的目录')
     ap.add_argument('--min-side', type=float, default=0.01, help='短边小于此值算超小框')
     ap.add_argument('--max-area', type=float, default=0.80, help='面积大于此值算超大框')
     ap.add_argument('--iou', type=float, default=0.85, help='同类框 IoU 大于此值算重复')
-    ap.add_argument('--report', default='质检报告_auto.md', help='报告输出文件名')
+    ap.add_argument('--classes', type=int, default=None, help='合法类别数 N（校验类别 id 在 0..N-1）')
+    ap.add_argument('--report', default='质检报告_auto.md', help='Markdown 报告输出文件名')
+    ap.add_argument('--export', default=None, help='额外导出交付文件（支持 .csv 或 .md）')
     args = ap.parse_args()
 
-    r = audit(args.dataset, args.min_side, args.max_area, args.iou)
+    r = audit(args.dataset, args.min_side, args.max_area, args.iou, num_classes=args.classes)
     t, a = r['total'], r['area']
 
     print('=' * 52)
@@ -233,6 +245,16 @@ def main():
     with open(args.report, 'w', encoding='utf-8') as f:
         f.write(md)
     print('报告已写入：%s' % os.path.abspath(args.report))
+
+    if args.export:
+        ext = os.path.splitext(args.export)[1].lower()
+        if ext == '.csv':
+            with open(args.export, 'w', encoding='utf-8-sig', newline='') as f:
+                csv.writer(f).writerows(build_csv(r))
+        else:
+            with open(args.export, 'w', encoding='utf-8') as f:
+                f.write(md)
+        print('已导出交付文件：%s' % os.path.abspath(args.export))
 
 
 if __name__ == '__main__':
