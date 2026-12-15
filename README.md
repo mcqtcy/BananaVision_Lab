@@ -15,6 +15,7 @@
 | `启动.bat 3` | Python 推理服务，端口 8000 |
 | `启动.bat 4` | Java 推理服务，端口 8081 |
 | `启动.bat 5` | 标注质检命令行 |
+| `启动.bat 6` | 数据集划分审计（图/标对应、跨子集查重、类别分布） |
 | `启动.bat check` | 本机环境与模块检查 |
 
 ## 目录
@@ -29,7 +30,8 @@
 | `分析/` | 标注数据入 SQLite、SQL 统计、数据分析报告、数据看板、数仓分层（ODS→DWD→ADS）、公开数据采集脚本 | Python / SQL |
 | `测试/` | 16 条用例、6 条缺陷（3 条已修并回归、3 条没修） | — |
 | `项目文档/` | 项目说明、接口契约、标注规范、质检规则、质检报告 | — |
-| `tools/label_audit.py` | 质检命令行工具，纯标准库 | Python |
+| `tools/label_audit.py` | 标注质检命令行工具，纯标准库，6 条规则查单张图标注 |
+| `tools/split_audit.py` | 数据集划分审计，纯标准库，查图/标对应、跨子集 md5 查重、类别分布、框数 | Python |
 
 ## 两个推理服务是什么关系
 
@@ -51,6 +53,8 @@ python AutoLabel_Tool/app.py        # 标注工具（GUI）
 python Train_Pipeline/evaluate.py   # 评估
 python Serve_API/main.py            # 推理服务，默认 8000
 python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92   # 质检，不用装依赖
+python tools/split_audit.py --selftest                    # 划分审计自测，五条规则全触发
+python tools/split_audit.py                              # 划分审计：查图/标对应与跨子集重复
 ```
 
 Java（JDK 17 及以上，本机 JDK 21）：
@@ -71,6 +75,8 @@ Windows 下也可以直接双击 `Serve_API_Java/build+start.bat`。
 
 后两个数仅作参考。测试集 4 张，随机性大，`rotten` 类在验证集与测试集上结果差异明显，该波动不能归因于模型能力。
 
+划分本身经 `tools/split_audit.py` 核验：96/4/4，104 张图 md5 全唯一、跨子集重复 0 张，图与标注一一对应，每子集 4 类齐全，每图恰好 1 个框。自测用内置坏样例验证五条规则（图无标注、标注无图、跨子集重复、类别 id 越界、类别缺子集）均能触发。报告见 `项目文档/数据集划分审计报告.md`。该方法检查数据集结构，不判断标注框是否贴合物体。
+
 ## 用到的库
 
 Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、FastAPI；Java 21 只用 JDK 自带的 `com.sun.net.httpserver` 和 `java.net.http`。
@@ -83,7 +89,8 @@ Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、F
 - [项目文档/质检规则.md](项目文档/质检规则.md)：6 条质检规则的判据、阈值从 0.80 调到 0.92 的完整过程、这套规则查不出什么
 - [项目文档/项目说明.md](项目文档/项目说明.md)
 - [项目文档/标注规范.md](项目文档/标注规范.md)
-- [项目文档/质检报告.md](项目文档/质检报告.md)
+- [项目文档/质检报告.md](项目文档/质检报告.md)：单图标注的 6 条规则与阈值校准过程
+- [项目文档/数据集划分审计报告.md](项目文档/数据集划分审计报告.md)：图/标对应、跨子集 md5 查重、类别分布与框数
 - [分析/README.md](分析/README.md)：分析目录索引与数据流
 - [分析/数据分析报告.md](分析/数据分析报告.md)
 - [分析/可视化报告.html](分析/可视化报告.html)：把阈值敏感度、面积分位、各类面积均值画成图，浏览器直接打开，无依赖
