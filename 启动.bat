@@ -9,13 +9,15 @@ if "%~1"=="2" goto :board
 if "%~1"=="3" goto :api
 if "%~1"=="4" goto :javaapi
 if "%~1"=="5" goto :audit
+if "%~1"=="6" goto :split
 
-echo Usage: start.bat [1^|2^|3^|4^|5^|check]
+echo Usage: start.bat [1^|2^|3^|4^|5^|6^|check]
 echo   1   AutoLabel GUI (default)
 echo   2   data dashboard path (open HTML in browser)
 echo   3   Python inference API on 8000
 echo   4   Java inference API on 8081
 echo   5   annotation quality check
+echo   6   dataset split audit (leak / pairing)
 echo Env override: set BANANA_PY=path\to\python.exe
 pause
 exit /b 1
@@ -79,6 +81,12 @@ goto :end
 call :findpy
 if not defined PY goto :nopy
 "%PY%" "%~dp0tools\label_audit.py" "%~dp0Banana_Ripeness\dataset" --max-area 0.92
+goto :end
+
+:split
+call :findpy
+if not defined PY goto :nopy
+"%PY%" "%~dp0tools\split_audit.py" "%~dp0Banana_Ripeness\dataset" --report "%~dp0项目文档\数据集划分审计报告.md"
 goto :end
 
 :check
