@@ -64,11 +64,15 @@ echo Starting AutoLabel Tool with: %PY%
 goto :end
 
 :board
-echo Dashboard is an HTML file under the analysis folder.
-echo See README for the exact dashboard path, then open it in a browser.
+if exist "%~dp0分析\可视化报告.html" (
+    start "" "%~dp0分析\可视化报告.html"
+) else (
+    echo Dashboard HTML not found under analysis folder.
+)
 goto :end
 
 :api
+start "" cmd /c "timeout /t 3 /nobreak >nul && start http://127.0.0.1:8000"
 rem inference API has its own deps (fastapi/numpy); delegate to its launcher
 call "%~dp0Serve_API\start_api.bat"
 goto :end

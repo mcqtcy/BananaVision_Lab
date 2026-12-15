@@ -106,7 +106,13 @@ public final class Main {
                         body = Json.err("body too large: " + payload.length + " bytes");
                         break;
                     }
-                    Proxy.Resp r = Proxy.predict(PY_API, payload, ex.getRequestHeaders().getFirst("Content-Type"));
+                    String ct = ex.getRequestHeaders().getFirst("Content-Type");
+                    if (!isAllowedContentType(ct)) {
+                        code = 415;
+                        body = Json.err("unsupported content-type: " + (ct == null ? "missing" : ct));
+                        break;
+                    }
+                    Proxy.Resp r = Proxy.predict(PY_API, payload, ct);
                     code = r.code();
                     body = r.body();
                 }
@@ -129,6 +135,14 @@ public final class Main {
         STATS.record(path, code, ms);
         log(ex.getRequestMethod(), path, code, ms);
         ex.close();
+    }
+
+    static boolean isAllowedContentType(String ct) {
+        if (ct == null || ct.isBlank()) {
+            return false;
+        }
+        String mime = ct.split(";")[0].trim().toLowerCase();
+        return mime.startsWith("image/") || mime.equals("application/octet-stream");
     }
 
     static byte[] readBody(HttpExchange ex) throws IOException {        try (InputStream in = ex.getRequestBody()) {

@@ -1,0 +1,9 @@
+﻿子集,图片,类型,级别,说明
+train,train_005_f.png,超大框,中,第 1 个框面积占整图 97.1%
+train,train_006_b.png,超大框,中,第 1 个框面积占整图 97.1%
+train,train_034_o.png,超大框,中,第 1 个框面积占整图 99.3%
+train,train_035_f.png,超大框,中,第 1 个框面积占整图 99.3%
+train,train_036_b.png,超大框,中,第 1 个框面积占整图 99.3%
+train,train_040_o.png,超大框,中,第 1 个框面积占整图 98.3%
+train,train_041_f.png,超大框,中,第 1 个框面积占整图 98.3%
+train,train_042_b.png,超大框,中,第 1 个框面积占整图 98.3%
