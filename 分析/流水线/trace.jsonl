@@ -1,0 +1,6 @@
+{"ts": "2026-12-16 18:20:19", "stage": "采集", "ok": true, "elapsed_ms": 47.39, "summary": "图片 104 张、标注行 104 条、爬虫行 0 条", "detail": {"images": 104, "rows": 104, "crawl_rows": 0}}
+{"ts": "2026-12-16 18:20:19", "stage": "清洗", "ok": true, "elapsed_ms": 0.18, "summary": "质检问题 8 条，涉及 8 张图", "detail": {"issues": 8, "bad_images": 8}}
+{"ts": "2026-12-16 18:20:19", "stage": "入库", "ok": true, "elapsed_ms": 34.23, "summary": "写入 pipeline.db：images/boxes/crawl_products", "detail": {"db": "C:\\Users\\j\\Desktop\\实习\\项目\\BananaVision_Lab\\分析\\流水线\\pipeline.db"}}
+{"ts": "2026-12-16 18:20:19", "stage": "指标", "ok": true, "elapsed_ms": 3.66, "summary": "7 组 SQL 产出 47 条指标证据", "detail": {"evidence_count": 47}}
+{"ts": "2026-12-16 18:20:19", "stage": "日报", "ok": true, "elapsed_ms": 0.81, "summary": "生成 日报.md（966 字符）", "detail": {}}
+{"ts": "2026-12-16 18:20:19", "stage": "核数", "ok": true, "elapsed_ms": 0.28, "summary": "核对 49 个数字，全部有出处", "detail": {"checked": 49, "unsupported": []}}

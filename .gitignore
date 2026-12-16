@@ -21,3 +21,6 @@ logs/
 # analysis db
 分析/banana.db
 分析/爬虫/crawler.db
+
+# 流水线中间库（可删、随时重建）
+分析/流水线/pipeline.db

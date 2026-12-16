@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 安装 pytest
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest
+
+      - name: 质检逻辑单测（pytest）
+        run: python -m pytest tests/pytest -q
+
+      - name: 数据集划分审计（内置坏样例自检）
+        run: python tools/split_audit.py --selftest
+
+      - name: 标注质检 CLI（阈值 0.92）
+        run: python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92 --report 质检报告_ci.md

@@ -104,3 +104,46 @@ Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、F
 姜鸿鑫 · 黑龙江八一农垦大学 计算机科学与技术（2028 届）
 19845290798 · asdmdlbjn21@163.com
 
+
+## 数据链路与工程化（2026-12-16 补充）
+
+一条从原始文件一路到日报、且**每个数字都被核过一遍**的完整链路：
+
+| 目录 | 内容 | 关键点 |
+|---|---|---|
+| `分析/爬虫/` | 合规采集（纯标准库） | robots.txt 准入（不硬编码黑名单）、指数退避 0.6→1.2→2.4s、SQLite 唯一索引去重、`--since` 增量 + `If-Modified-Since` 条件请求、`--resume` 断点续爬 |
+| `分析/` | 标准库 SQL 分析（主链路） | 7 组查询 + ODS/DWD/ADS 三层数仓 + 看板，零第三方依赖 |
+| `分析/pandas版/` | pandas 独立复现同一套口径 | 与 SQL **8 项逐项全等**；图表纯手写 SVG，不依赖 matplotlib |
+| `分析/流水线/` | 端到端流水线 | 采集→清洗→入库→指标→日报→核数，产出 `日报.md` / `证据.json` / `trace.jsonl` |
+| `tests/pytest/` | 35 条 pytest | 质检逻辑 20 + 爬虫 9 + 流水线 6 |
+| `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI |
+
+### 跑法
+
+```bash
+python 分析/流水线/pipeline.py        # 端到端跑一遍；核数不过就非零退出
+python 分析/build_db.py               # 重建 banana.db
+python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92
+python tools/split_audit.py --selftest
+python 分析/爬虫/demo_site.py         # 起本机测试站（含 robots.txt）
+python 分析/爬虫/crawler.py --base http://127.0.0.1:8000 --pages 5
+```
+
+pandas 版（装在独立 venv，不污染主解释器，主链路仍是标准库）：
+
+```bash
+D:\venvs\data\Scripts\python.exe 分析/pandas版/analysis_pandas.py
+```
+
+### 日报里为什么每个数字都有出处
+
+流水线的最后一步是**核数**：把日报正文里的每个数字抽出来，回到 `证据.json` 精确匹配，
+对不上就拦截并让进程非零退出。比对按数值而不是字符串——日报写 0.80、证据记 0.8 是同一个数，
+但 0.8 冒充 0.85 必须拦下来。这个护栏在开发时真的抓到过一次口径不一致。
+
+### 边界
+
+- 104 张样本只验证流程与口径，不作统计推断。
+- 数仓是单机 SQLite 三层示例，未涉及分区、调度、元数据管理，维度建模只做打宽。
+- pandas 版是**补充脚本**，不参与生产链路。
+- 爬虫只处理表格结构，不解析 JS 渲染，不做反爬对抗。
