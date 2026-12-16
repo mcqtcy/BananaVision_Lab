@@ -1,5 +1,7 @@
 # BananaVision Lab
 
+![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
+
 数据集为 104 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。数据量小，工作重点放在各环节的问题定位：质检默认阈值在 104 张里报出 24 张"有问题"，多数标注本身准确；测试集仅 4 张，指标波动较大。
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
