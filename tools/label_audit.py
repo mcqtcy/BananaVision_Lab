@@ -161,12 +161,21 @@ def audit(root, min_side, max_area, iou_thr, num_classes=None):
     }
 
 
+def _rel(p):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        r = os.path.relpath(p, root).replace("\\", "/")
+    except ValueError:
+        r = str(p)
+    return os.path.basename(r) if r.startswith("..") else r
+
+
 def build_md(r, min_side, max_area, iou_thr):
     t, a = r['total'], r['area']
     rate = (t['img'] - t['bad_img']) / t['img'] * 100 if t['img'] else 0
     L = []
     L.append('# 标注质检报告（自动生成）\n')
-    L.append('数据目录：`%s`\n' % r['root'])
+    L.append('数据目录：`%s`\n' % _rel(r['root']))
     L.append('阈值：`min_side=%.3f`　`max_area=%.2f`　`iou=%.2f`\n' % (min_side, max_area, iou_thr))
     L.append('## 一、总体\n')
     L.append('| 项 | 数值 |\n|---|---|')

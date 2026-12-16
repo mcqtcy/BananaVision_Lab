@@ -133,9 +133,18 @@ def audit(root):
             "class_by_split": class_by_split, "unique_img": len(hashes), "total": total}
 
 
+def _rel(p):
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    try:
+        r = os.path.relpath(p, root).replace("\\", "/")
+    except ValueError:
+        r = str(p)
+    return os.path.basename(r) if r.startswith("..") else r
+
+
 def build_md(r):
     L = ["# 数据集划分审计报告", "",
-         "- 数据：`%s`" % r["root"],
+         "- 数据：`%s`" % _rel(r["root"]),
          "- 检查项：图/标对应、跨子集 md5 查重、类别 id、子集规模与类别分布、每图框数",
          "- 工具：`tools/split_audit.py`（纯标准库）", "",
          "## 一、子集规模", "",

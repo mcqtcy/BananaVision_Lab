@@ -223,7 +223,7 @@ def main() -> int:
     L.append("")
     L.append("| 项 | 值 |")
     L.append("|---|---|")
-    L.append("| 库 | `%s` |" % DB_PATH)
+    L.append("| 库 | `%s` |" % DB_PATH.relative_to(BASE.parent.parent).as_posix())
     L.append("| 图片数 | %d |" % sql_res["image_total"])
     L.append("| 标注框数 | %d |" % sql_res["box_total"])
     L.append("| 实现 A | SQLite 原生 SQL（主链路，零第三方依赖） |")
