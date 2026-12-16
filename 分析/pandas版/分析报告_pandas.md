@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 |---|---|
-| 库 | `C:\Users\j\Desktop\实习\项目\BananaVision_Lab\分析\banana.db` |
+| 库 | `分析/banana.db` |
 | 图片数 | 104 |
 | 标注框数 | 104 |
 | 实现 A | SQLite 原生 SQL（主链路，零第三方依赖） |
