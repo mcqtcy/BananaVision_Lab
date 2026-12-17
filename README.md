@@ -175,15 +175,15 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 
 ## 微信小程序（`miniprogram/`，2026-12-17 补充）
 
-原生小程序（WXML/WXSS/JS，无 npm 依赖），调用本仓库的 `POST /predict`：
+原生小程序（WXML/WXSS/JS，无 npm 依赖），默认**端侧推理**：在手机本机用微信小程序 AI 推理能力（`wx.createInferenceSession`）加载 `pkgmodel/model.onnx`（YOLOv8n，12.3 MB，放在分包里），不连服务器、离线可用。
 
 - 选图 / 拍照（`wx.chooseMedia`）或「用示例图片」（`images/sample.png`，即数据集 `test_001.png`，416×416）；
-- `wx.uploadFile`（`name: 'file'`）上传到 `http://127.0.0.1:8000/predict`（真机走 `app.js` 里的 `API_LAN`，即电脑局域网 IP），`project.config.json` 已设 `urlCheck: false`（本地调试不校验域名）；
+- 前处理：letterbox 到 640×640、`#727272` 灰底、`/255` 归一化、NCHW float32；输出 `output0 [1,8,8400]`，置信度阈值 0.25，逐类 NMS IoU 0.45，坐标按 letterbox 还原（与 `Serve_API/main.py` 一致，JS 后处理与后端对照结果一致）；
 - 用 `canvas type="2d"` 按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕）；
-- 下方列出每个目标的类别、置信度与框坐标，顶部显示 `/health` 状态（推理后端 onnxruntime / ultralytics）；服务地址可在页面里改并保存（换 Wi-Fi / 热点后改成电脑新的局域网 IP）；
-- 非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
+- 页面顶部显示本机模型状态（可重试、可进「本机模型说明」页），下方列出每个目标的类别、置信度与框坐标；
+- 保留远程降级模式（页面点「改用远程服务」）：`wx.uploadFile`（`name: 'file'`）上传到 `http://127.0.0.1:8000/predict`（真机走 `app.js` 的 `API_LAN`），非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
 
-导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → AppID 点「测试号」→ 先启动 `Serve_API`（8000 端口，默认监听 `0.0.0.0`）→ 用示例图片点「开始检测」。真机预览时开发者工具点「预览」扫码，手机自动用 `app.js` 里的 `API_LAN`（电脑局域网 IP）。目录、字段映射与真机排查说明见 [miniprogram/README.md](miniprogram/README.md)。
+导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → AppID 点「测试号」→ 「编译」后首页显示「本机模型就绪」→ 用示例图片点「开始检测」。手机上体验点工具栏「预览」扫码（开发版即可，测试号不支持上传代码但支持预览）。结构与排查说明见 [miniprogram/README.md](miniprogram/README.md)。
 
 ## 文档
 

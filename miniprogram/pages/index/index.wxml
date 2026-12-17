@@ -1,20 +1,32 @@
 <view class="page">
   <view class="header">
     <view class="title">香蕉成熟度检测</view>
-    <view class="subtitle">拍照 / 选图，调用本地 FastAPI 的 /predict，返回 4 类成熟度与检测框</view>
+    <view class="subtitle">拍照 / 选图，在手机本机直接跑 YOLOv8n ONNX 模型，给出 4 类成熟度与检测框，不需要服务器</view>
   </view>
 
   <view class="card">
     <view class="status-row">
-      <view class="dot {{health.ok ? 'dot-ok' : 'dot-bad'}}"></view>
-      <text class="status-text">{{health.text}}</text>
-      <button class="mini-btn" size="mini" bindtap="checkHealth" loading="{{checking}}">重连</button>
+      <view class="dot {{modelOk ? 'dot-ok' : 'dot-bad'}}"></view>
+      <text class="status-text">{{modelText}}</text>
+      <button class="mini-btn" size="mini" bindtap="initModel" loading="{{loadingModel}}">重试</button>
     </view>
-    <view class="api-row">
-      <text class="api-label">服务地址</text>
-      <input class="api-input" value="{{apiBase}}" bindinput="onApiInput" bindconfirm="saveApi" placeholder="http://127.0.0.1:8000" />
-      <button class="mini-btn" size="mini" bindtap="saveApi">保存</button>
+    <view class="link-row">
+      <text class="link" bindtap="toggleRemote">{{remoteMode ? '收起远程服务' : '改用远程服务（可选）'}}</text>
+      <text class="link" bindtap="goModelInfo">模型说明 ›</text>
     </view>
+    <block wx:if="{{remoteMode}}">
+      <view class="status-row remote-row">
+        <view class="dot {{health.ok ? 'dot-ok' : 'dot-bad'}}"></view>
+        <text class="status-text">{{health.text}}</text>
+        <button class="mini-btn" size="mini" bindtap="checkHealth" loading="{{checking}}">重连</button>
+      </view>
+      <view class="api-row">
+        <text class="api-label">服务地址</text>
+        <input class="api-input" value="{{apiBase}}" bindinput="onApiInput" bindconfirm="saveApi" placeholder="http://172.22.196.37:8000" />
+        <button class="mini-btn" size="mini" bindtap="saveApi">保存</button>
+      </view>
+      <view class="remote-hint">远程模式只在模拟器不支持本机推理时用：手机和电脑连同一 Wi-Fi/热点，地址填电脑局域网 IP，电脑端启动 8000 服务。</view>
+    </block>
   </view>
 
   <view class="card">
@@ -26,7 +38,7 @@
       <canvas type="2d" id="preview" class="preview" style="width:{{canvasW}}px;height:{{canvasH}}px"></canvas>
     </view>
     <view wx:else class="empty">还没有图片：从相册选一张，或点「用示例图片」</view>
-    <button class="btn detect" bindtap="detect" disabled="{{!imagePath || detecting}}" loading="{{detecting}}">{{detecting ? '检测中…' : '开始检测'}}</button>
+    <button class="btn detect" bindtap="detect" disabled="{{!imagePath || detecting || (!modelOk && !remoteMode)}}" loading="{{detecting}}">{{detecting ? '检测中…' : '开始检测'}}</button>
     <view wx:if="{{error}}" class="error">{{error}}</view>
   </view>
 
@@ -49,5 +61,5 @@
     </view>
   </view>
 
-  <view class="footer">YOLOv8n · 4 类：未熟 / 成熟 / 过熟 / 腐烂 · 104 张图数据集</view>
+  <view class="footer">YOLOv8n · 4 类：未熟 / 成熟 / 过熟 / 腐烂 · 104 张图数据集 · 端侧 ONNX 推理</view>
 </view>

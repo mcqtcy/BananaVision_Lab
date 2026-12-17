@@ -1,51 +1,43 @@
 # 香蕉成熟度检测 · 微信小程序
 
-调用 `Serve_API/` 里的 FastAPI 推理服务（`POST /predict`），实现「选图 / 拍照 → 上传检测 → 画框显示 4 类成熟度」。
+默认**端侧推理**：选图 / 拍照后，直接在手机本机用微信小程序 AI 推理能力（`wx.createInferenceSession`）加载 `pkgmodel/model.onnx`（YOLOv8n）推理，不需要连任何服务器，离线可用。
 纯原生小程序（WXML / WXSS / JS），无第三方依赖，不需要 npm 构建。
 
 ## 目录
 
 ```
 miniprogram/
-├─ app.js / app.json / app.wxss    全局配置：开发者工具默认 http://127.0.0.1:8000，真机默认 API_LAN（电脑局域网 IP）
+├─ app.js / app.json / app.wxss    全局配置；app.json 声明分包 pkgmodel
 ├─ project.config.json             测试号 AppID，已关闭域名校验（urlCheck: false）
 ├─ sitemap.json
 ├─ images/sample.png               示例图片（来自数据集 test_001.png，416×416）
-└─ pages/index/
-   ├─ index.wxml / index.wxss      一个页面：服务状态 + 选图 / 示例 + 画布 + 结果列表
-   └─ index.js                     checkHealth / chooseImage / useSample / detect / draw
+├─ utils/detector.js               端侧推理：加载 session、letterbox 前处理、YOLO 后处理 + 逐类 NMS
+├─ pages/index/                    首页：模型状态 + 选图 / 示例 + 画布 + 结果列表 + 可选远程服务
+└─ pkgmodel/                       分包（约 12.3 MB）
+   ├─ model.onnx                   训练导出的 YOLOv8n ONNX（输入 images [1,3,640,640]，输出 output0 [1,8,8400]）
+   └─ pages/modelinfo/             「本机模型说明」页
 ```
 
-## 运行前
+## 端侧推理流程（默认）
 
-1. 启动推理服务（端口 8000）：
+1. 打开页面即加载模型：`wx.loadSubpackage('pkgmodel')` → `wx.createInferenceSession({ model: 'pkgmodel/model.onnx', precisionLevel: 0, typicalShape: { images: [1,3,640,640] } })`；若分包路径不被支持，自动把模型复制到 `wx.env.USER_DATA_PATH` 再加载。需要基础库 2.30.0 及以上。
+2. 前处理（与 `Serve_API/main.py` 一致）：等比缩放到 640×640 内、居中贴在 `#727272` 灰底（letterbox）、`/255` 归一化、HWC→NCHW float32。
+3. `session.run({ images: { type: 'float32', data, shape: [1,3,640,640] } })`，取 `output0`。
+4. 后处理（与 `Serve_API/main.py` 一致）：8400 个候选里按 4 类置信度取最大且 ≥ 0.25，框坐标去 letterbox（减 padding 再除 scale）并裁到原图范围，逐类 NMS（IoU 0.45），按置信度降序。
+5. 画布 `canvas type="2d"`：先按原图比例画图，再把 `bbox_xyxy` 乘以 `画布宽 / 原图宽` 画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕），下方列明细，并显示推理耗时。
 
-   ```bash
-   启动.bat 3                       # 或在 BananaVision_Lab 根目录：python Serve_API/main.py
-   ```
-
-2. 浏览器打开 http://127.0.0.1:8000/health 确认返回 `{"status": "ok", ...}`。
+JS 后处理已用 `images/sample.png` 的模型输出与后端接口对照：两边都是 `unripe 0.902，bbox [0, 26.1, 416, 391.7]`。
 
 ## 在微信开发者工具里打开
 
-1. 打开微信开发者工具，导入项目，目录选 `BananaVision_Lab/miniprogram`。
-2. AppID 选「测试号」（`project.config.json` 已写 `touristappid`，首次登录需要用自己的微信扫码）。
-3. 如果提示域名不合规：右上角「详情 → 本地设置」勾选「不校验合法域名、web-view（业务域名）、TLS 版本以及 HTTPS 证书」。`project.config.json` 已带 `urlCheck: false`，正常不用再勾。
-4. 点「用示例图片」或「选择图片」，再点「开始检测」。
+1. 微信开发者工具 → 导入项目 → 目录选 `BananaVision_Lab/miniprogram` → AppID 选「测试号」（`project.config.json` 已填测试号 AppID）。
+2. 点「编译」，首页顶部应显示「本机模型就绪 · 离线可用（YOLOv8n ONNX）」。
+3. 点「用示例图片」或「选择图片」，再点「开始检测」。
+4. 手机上体验：点工具栏「预览」生成二维码，微信扫码（开发版）。开发版不需要上传代码，「测试号不支持上传」属于平台限制，不影响预览。
 
-## 页面上的三个动作
+## 可选：远程服务（降级模式）
 
-| 动作 | 请求 | 说明 |
-|---|---|---|
-| 查服务状态 | `GET {apiBase}/health` | 成功显示「服务正常 · 推理后端 onnxruntime / ultralytics」；失败提示先启动服务 |
-| 选图 / 示例 | 本地操作 | 选完读取图片宽高，按 340px 宽等比算出画布高度 |
-| 开始检测 | `wx.uploadFile` → `POST {apiBase}/predict`，`name: 'file'` | 解析返回 JSON，绘制检测框并在下方列明细 |
-
-页面顶部可以改「服务地址」并保存（存到本地缓存），重连后按新地址检查健康状态。
-
-## 返回字段与页面映射
-
-`POST /predict` 返回字段（与 `项目文档/接口契约.md` 一致）：
+模拟器或旧版微信不支持本机推理时，可点首页「改用远程服务（可选）」：启动 `Serve_API`（8000 端口，默认监听 `0.0.0.0`），填服务地址（开发者工具 `http://127.0.0.1:8000`，真机填电脑局域网 IP，如 `http://172.22.196.37:8000`），保存后用 `wx.uploadFile`（`name: 'file'`）上传到 `{apiBase}/predict`，返回 JSON 与端侧输出的字段一致：
 
 ```json
 {
@@ -60,19 +52,12 @@ miniprogram/
 }
 ```
 
-- `class_name` 映射页面标签：`unripe` 未熟 / `ripe` 成熟 / `overripe` 过熟 / `rotten` 腐烂；每个类别一种框线颜色（绿 / 黄 / 橙 / 棕）。
-- 画布用 `canvas type="2d"`：先按原图比例画出图片，再把 `bbox_xyxy` 乘以 `画布宽 / 原图宽` 画框，左上角贴「标签 + 置信度」色条。
-- 非 200 时页面显示错误条：`HTTP 400` 图片无法解析、`415` 类型不支持、`413` 请求体超限、`422` 缺 file 字段、`503` 服务不可用；`fail` 回调显示「请求没发出去」。
+非 200 时显示错误条：`HTTP 400` 图片无法解析、`415` 类型不支持、`413` 请求体超限、`422` 缺 file 字段、`503` 服务不可用。
 
-## 真机预览
-
-手机上访问不到 `127.0.0.1`（那是手机自己）。后端默认已监听 `0.0.0.0:8000`（可用环境变量 `API_HOST=127.0.0.1` 改回仅本机）；`app.js` 里 `API_LAN` 是给真机用的电脑局域网 IP（当前为 `http://172.22.196.37:8000`），开发者工具里仍走 `127.0.0.1`。
-
-真机步骤：手机和电脑连同一个 Wi-Fi / 热点 → 电脑启动 8000 服务（Windows 防火墙弹窗时允许「专用 / 公用网络」访问）→ 开发者工具点「预览」用微信扫码。换网络后 IP 变了：改 `app.js` 的 `API_LAN`，或在页面顶部把服务地址改成新的 `http://<电脑局域网IP>:8000` 并保存（会存进本地缓存）。
-
-排查：手机浏览器直接打开 `http://<电脑局域网IP>:8000/health`，能返回 `{"status":"ok"}` 说明网络和防火墙都通，问题在小程序地址；打不开则是热点 / 防火墙隔离，换一个共同的 Wi-Fi 再试。真机只能在开发版 / 体验版里关闭域名校验，正式版需要 HTTPS 和已备案域名。
+远程模式排查：手机浏览器直接打开 `http://<电脑局域网IP>:8000/health`，能返回 `{"status":"ok"}` 说明网络和防火墙都通；打不开则是热点 / 防火墙隔离，换一个共同的 Wi-Fi 再试。
 
 ## 当前范围
 
 - 只做单图单次检测：不做多图、历史记录、结果分享、登录。
-- 示例图片先复制到用户数据目录再上传（`wx.getFileSystemManager().copyFile`），因为 `wx.uploadFile` 需要真实文件路径。
+- 示例图片先复制到用户数据目录再读取（`wx.getFileSystemManager().copyFile`）。
+- 测试号不能上传代码、不能生成体验版；正式发布需要注册自己的小程序 AppID，并把远程接口换成 HTTPS 备案域名（端侧推理不需要接口域名）。

@@ -1,4 +1,5 @@
 const app = getApp();
+const detector = require('../../utils/detector.js');
 
 const CLASS_LABEL = { unripe: '未熟', ripe: '成熟', overripe: '过熟', rotten: '腐烂' };
 const CLASS_COLOR = { unripe: '#2E9E5B', ripe: '#F5A623', overripe: '#E8590C', rotten: '#6B4F3A' };
@@ -6,7 +7,11 @@ const CLASS_COLOR = { unripe: '#2E9E5B', ripe: '#F5A623', overripe: '#E8590C', r
 Page({
   data: {
     apiBase: app.globalData.apiBase,
-    health: { ok: false, text: '正在检查服务…' },
+    modelOk: false,
+    loadingModel: true,
+    modelText: '正在加载本机模型…',
+    remoteMode: false,
+    health: { ok: false, text: '未连接' },
     checking: false,
     imagePath: '',
     canvasW: 0,
@@ -20,7 +25,36 @@ Page({
   onLoad() {
     const saved = wx.getStorageSync('apiBase') || app.globalData.apiBase;
     this.setData({ apiBase: saved });
-    this.checkHealth();
+    this.initModel();
+  },
+
+  initModel() {
+    if (this._initing) return;
+    this._initing = true;
+    this.setData({ loadingModel: true, modelOk: false, modelText: '正在加载本机模型（约 12 MB，首次稍慢）…' });
+    detector.load()
+      .then(() => {
+        this.setData({ modelOk: true, modelText: '本机模型就绪 · 离线可用（YOLOv8n ONNX）' });
+      }, (e) => {
+        this.setData({
+          modelOk: false,
+          modelText: '本机模型加载失败：' + ((e && e.message) || e) + '（可点右侧重试，或改用远程服务）'
+        });
+      })
+      .then(() => {
+        this._initing = false;
+        this.setData({ loadingModel: false });
+      });
+  },
+
+  goModelInfo() {
+    wx.navigateTo({ url: '/pkgmodel/pages/modelinfo/modelinfo' });
+  },
+
+  toggleRemote() {
+    const open = !this.data.remoteMode;
+    this.setData({ remoteMode: open });
+    if (open && !this.data.health.ok) this.checkHealth();
   },
 
   onApiInput(e) {
@@ -55,7 +89,7 @@ Page({
         }
       },
       fail: () => {
-        this.setData({ health: { ok: false, text: '连不上服务：电脑端要启动 8000 服务并允许局域网访问；真机把服务地址改成电脑的局域网 IP（如 http://172.22.196.37:8000），手机和电脑在同一 Wi-Fi/热点' } });
+        this.setData({ health: { ok: false, text: '连不上服务：电脑端要启动 8000 服务并允许局域网访问；真机把服务地址改成电脑的局域网 IP，手机和电脑在同一 Wi-Fi/热点' } });
       },
       complete: () => this.setData({ checking: false })
     });
@@ -121,10 +155,47 @@ Page({
   },
 
   detect() {
-    const { imagePath, detecting } = this.data;
+    const { imagePath, detecting, modelOk, remoteMode } = this.data;
     if (!imagePath || detecting) return;
-    const apiBase = (this.data.apiBase || '').trim().replace(/\/+$/, '');
+    if (!modelOk && !remoteMode) {
+      this.setData({ error: '本机模型还没就绪，等一下或点「重试」；也可以切到远程服务' });
+      return;
+    }
     this.setData({ detecting: true, error: '' });
+    if (modelOk) {
+      detector.run(imagePath, this._imgW, this._imgH).then((r) => {
+        this.showResult(r.detections, r.ms, '端侧推理（本机）');
+      }, (e) => {
+        this.setData({ error: '本机推理失败：' + ((e && e.message) || e) });
+      }).then(() => this.setData({ detecting: false }));
+      return;
+    }
+    this.detectRemote();
+  },
+
+  showResult(list, ms, backend) {
+    const dets = list.map((d) => ({
+      class_name: d.class_name,
+      label: CLASS_LABEL[d.class_name] || d.class_name,
+      color: CLASS_COLOR[d.class_name] || '#333333',
+      conf: (d.confidence * 100).toFixed(1),
+      bbox: d.bbox_xyxy,
+      bboxText: d.bbox_xyxy.join(', ')
+    }));
+    this.setData({
+      result: {
+        num: list.length,
+        ms,
+        backend,
+        size: this._imgW + ' × ' + this._imgH
+      },
+      detections: dets
+    }, () => this.draw());
+  },
+
+  detectRemote() {
+    const { imagePath } = this.data;
+    const apiBase = (this.data.apiBase || '').trim().replace(/\/+$/, '');
     wx.uploadFile({
       url: apiBase + '/predict',
       filePath: imagePath,
@@ -138,23 +209,11 @@ Page({
           body = null;
         }
         if (res.statusCode === 200 && body && body.detections) {
-          const dets = body.detections.map((d) => ({
+          this.showResult(body.detections.map((d) => ({
             class_name: d.class_name,
-            label: CLASS_LABEL[d.class_name] || d.class_name,
-            color: CLASS_COLOR[d.class_name] || '#333333',
-            conf: (d.confidence * 100).toFixed(1),
-            bbox: d.bbox_xyxy,
-            bboxText: d.bbox_xyxy.join(', ')
-          }));
-          this.setData({
-            result: {
-              num: body.num_detections,
-              ms: body.inference_ms,
-              backend: body.backend,
-              size: body.image_size ? body.image_size.join(' × ') : ''
-            },
-            detections: dets
-          }, () => this.draw());
+            confidence: d.confidence,
+            bbox_xyxy: d.bbox_xyxy
+          })), body.inference_ms, '远程服务 ' + (body.backend || ''));
         } else {
           const detail = body && body.detail && body.detail[0] && body.detail[0].msg;
           const msg = (body && (body.error || detail)) || '服务器没有返回内容';

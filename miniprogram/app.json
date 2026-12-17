@@ -10,5 +10,14 @@
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "subpackages": [
+    {
+      "root": "pkgmodel",
+      "name": "pkgmodel",
+      "pages": [
+        "pages/modelinfo/modelinfo"
+      ]
+    }
+  ]
 }
