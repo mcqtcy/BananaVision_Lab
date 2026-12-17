@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "model": "glm-4-flash",
+    "time": "2026-12-17 13:48:31",
+    "num": 12,
+    "contract": "项目文档/接口契约.md",
+    "existing_n": 20,
+    "elapsed_s": 19.61
+  },
+  "evaluation": {
+    "raw_count": 12,
+    "valid_count": 12,
+    "dup_count": 0,
+    "unique_count": 12,
+    "errors": [],
+    "cat_counts": {
+      "正常": 2,
+      "边界": 2,
+      "异常": 8
+    },
+    "missing_cats": [],
+    "covered_codes": [
+      "400",
+      "404",
+      "405",
+      "413",
+      "502",
+      "503"
+    ],
+    "uncovered_codes": [
+      "500",
+      "504"
+    ],
+    "code_coverage": 75.0,
+    "overlap_with_existing": [
+      "健康检查-后端在线",
+      "健康检查-后端离线",
+      "正常推理",
+      "空请求体",
+      "请求体超限",
+      "路径不存在",
+      "后端不可用降级",
+      "非图片文件",
+      "健康检查-重复调用性能"
+    ],
+    "conflicts_with_existing": [
+      {
+        "id": "AI-02",
+        "title": "健康检查-后端离线",
+        "generated": "503",
+        "manual": "200"
+      },
+      {
+        "id": "AI-04",
+        "title": "空请求体",
+        "generated": "413",
+        "manual": "400"
+      },
+      {
+        "id": "AI-08",
+        "title": "后端不可用降级",
+        "generated": "502",
+        "manual": "503"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "AI-01",
+      "title": "健康检查-后端在线",
+      "category": "正常",
+      "step": "GET /health",
+      "expected": "200"
+    },
+    {
+      "id": "AI-02",
+      "title": "健康检查-后端离线",
+      "category": "异常",
+      "step": "GET /health",
+      "expected": "503"
+    },
+    {
+      "id": "AI-03",
+      "title": "正常推理",
+      "category": "正常",
+      "step": "POST /predict, file=banana_01.jpg",
+      "expected": "200"
+    },
+    {
+      "id": "AI-04",
+      "title": "空请求体",
+      "category": "异常",
+      "step": "POST /predict",
+      "expected": "413"
+    },
+    {
+      "id": "AI-05",
+      "title": "请求体超限",
+      "category": "异常",
+      "step": "POST /predict, file=large_file.jpg",
+      "expected": "413"
+    },
+    {
+      "id": "AI-06",
+      "title": "方法不对",
+      "category": "异常",
+      "step": "GET /predict",
+      "expected": "405"
+    },
+    {
+      "id": "AI-07",
+      "title": "路径不存在",
+      "category": "异常",
+      "step": "GET /nonexistent",
+      "expected": "404"
+    },
+    {
+      "id": "AI-08",
+      "title": "后端不可用降级",
+      "category": "异常",
+      "step": "GET /health",
+      "expected": "502"
+    },
+    {
+      "id": "AI-09",
+      "title": "非图片文件",
+      "category": "异常",
+      "step": "POST /predict, file=non_image.txt",
+      "expected": "400"
+    },
+    {
+      "id": "AI-10",
+      "title": "健康检查-重复调用性能",
+      "category": "边界",
+      "step": "GET /health",
+      "expected": "200"
+    },
+    {
+      "id": "AI-11",
+      "title": "健康检查-缓存状态码",
+      "category": "边界",
+      "step": "GET /health",
+      "expected": "200"
+    },
+    {
+      "id": "AI-12",
+      "title": "非图片文件-不同格式",
+      "category": "异常",
+      "step": "POST /predict, file=non_image.docx",
+      "expected": "400"
+    }
+  ]
+}

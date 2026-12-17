@@ -36,6 +36,9 @@ jobs:
       - name: 质检规则盲区评估（9 类缺陷注入）
         run: python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92 --report 质检盲区报告_ci.md
 
+      - name: 用例生成器提示词自检（--dry-run，不调模型）
+        run: python tools/case_gen.py --dry-run --num 12
+
       - name: 留档质检报告
         if: always()
         uses: actions/upload-artifact@v4
