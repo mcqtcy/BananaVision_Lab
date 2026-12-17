@@ -2,13 +2,13 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
-> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, and 35 pytest tests pass in ~3.4s; both run in GitHub Actions CI (on push and weekly).
+> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, the blind-spot audit injects 9 defect types on all 96 clean images (4 in-bound semantic/position types are missed 100% of the time), and 39 pytest tests pass in ~3.6s; all run in GitHub Actions CI (on push and weekly).
 
 数据集为 104 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。数据量小，工作重点放在各环节的问题定位：质检默认阈值在 104 张里报出 24 张"有问题"，多数标注本身准确；测试集仅 4 张，指标波动较大。
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
 
-本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；35 条 pytest 3.40 秒全过。
+本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；39 条 pytest 3.58 秒全过；缺陷注入盲区评估 96 张干净图 × 9 类缺陷约 0.1 秒跑完。
 
 ## 一键启动
 
@@ -35,8 +35,9 @@
 | `Serve_API_Java/` | 同一接口的 Java 版，用 `com.sun.net.httpserver`，不带第三方依赖 | Java |
 | `分析/` | 标注数据入 SQLite、SQL 统计、数据分析报告、数据看板、数仓分层（ODS→DWD→ADS）、公开数据采集脚本 | Python / SQL |
 | `测试/` | 16 条用例、6 条缺陷（3 条已修并回归、3 条没修） | — |
-| `项目文档/` | 项目说明、接口契约、标注规范、质检规则、质检报告 | — |
+| `项目文档/` | 项目说明、接口契约、标注规范、质检规则、质检报告、质检盲区报告 | — |
 | `tools/label_audit.py` | 标注质检命令行工具，纯标准库，6 条规则查单张图标注 |
+| `tools/qc_blindspot.py` | 质检盲区评估：对干净图逐类注入 9 种标注缺陷，统计每条规则的检出率与漏检边界 | Python |
 | `tools/split_audit.py` | 数据集划分审计，纯标准库，查图/标对应、跨子集 md5 查重、类别分布、框数 | Python |
 
 ## 两个推理服务是什么关系
@@ -61,6 +62,7 @@ python Serve_API/main.py            # 推理服务，默认 8000
 python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92   # 质检，不用装依赖
 python tools/split_audit.py --selftest                    # 划分审计自测，五条规则全触发
 python tools/split_audit.py                              # 划分审计：查图/标对应与跨子集重复
+python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92   # 缺陷注入看质检盲区
 ```
 
 Java（JDK 17 及以上，本机 JDK 21）：
@@ -87,6 +89,33 @@ Windows 下也可以直接双击 `Serve_API_Java/build+start.bat`。
 
 Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、FastAPI；Java 21 只用 JDK 自带的 `com.sun.net.httpserver` 和 `java.net.http`。
 
+## 质检规则盲区：缺陷注入评估
+
+`tools/qc_blindspot.py` 回答一个问题：这 6 条规则到底查不出什么？做法不是列清单，而是往干净标注里**注入已知缺陷**再跑规则（纯标准库，不改原始数据）。
+
+- 先按 `max_area=0.92` 跑基线：104 张里 8 张超大框被报出，**排除这 8 张**，只用其余 96 张干净图做注入；
+- 9 类缺陷各注入 96 次（改第一个框）：类别互换、框小幅偏移 0.03、框大幅偏移、框缩小一半（宽高 ×0.5）、整图漏标、坐标越界、缩成噪点框（0.008）、放大到满屏（0.98）、重复标一个框；
+- 注入后 `check_boxes` 返回任何问题即算抓出，逐类算检出率；第 6 条「类别不均衡」是全库统计，单列不混入。
+
+| 缺陷类型 | 归类 | 注入 | 抓出 | 检出率 |
+|---|---|---|---|---|
+| 类别互换 | 盲区 | 96 | 0 | 0% |
+| 框小幅偏移 | 盲区 | 96 | 0 | 0% |
+| 框大幅偏移 | 盲区 | 96 | 0 | 0% |
+| 框缩小一半 | 盲区 | 96 | 0 | 0% |
+| 整图漏标 | 硬错误 | 96 | 96 | 100% |
+| 坐标越界 | 硬错误 | 96 | 96 | 100% |
+| 缩成噪点框 | 硬错误 | 96 | 96 | 100% |
+| 放大到满屏 | 硬错误 | 96 | 96 | 100% |
+| 重复标一个框 | 硬错误 | 96 | 96 | 100% |
+
+结论：6 条规则对格式/几何极端错误（漏标、越界、超小/超大、重复框）全部命中，但对**框得规整、位置/大小/类别却错了**的 4 类语义错误完全无感——这正是规则质检的边界，需要模型预标注交叉比对与分层人工抽检兜底。完整方法与下一步方向见 [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)。
+
+```bash
+python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92   # 约 0.1 秒，写 md 报告
+python -m pytest tests/pytest/test_blindspot.py -q                      # 4 条单测：变异函数/检出率/基线排除/CLI 报告
+```
+
 ## 文档
 
 文档都在 `项目文档/`，按"接手的人怎么用"来组织：
@@ -97,6 +126,7 @@ Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、F
 - [项目文档/标注规范.md](项目文档/标注规范.md)
 - [项目文档/质检报告.md](项目文档/质检报告.md)：单图标注的 6 条规则与阈值校准过程
 - [项目文档/数据集划分审计报告.md](项目文档/数据集划分审计报告.md)：图/标对应、跨子集 md5 查重、类别分布与框数
+- [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)：对 96 张干净图逐类注入 9 种缺陷（类别互换、偏移、缩放、漏标、越界、噪点、满屏、重复框等），量化 6 条规则抓得住什么、抓不住什么
 - [分析/README.md](分析/README.md)：分析目录索引与数据流
 - [分析/数据分析报告.md](分析/数据分析报告.md)
 - [分析/可视化报告.html](分析/可视化报告.html)：把阈值敏感度、面积分位、各类面积均值画成图，浏览器直接打开，无依赖
@@ -121,8 +151,8 @@ Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、F
 | `分析/` | 标准库 SQL 分析（主链路） | 7 组查询 + ODS/DWD/ADS 三层数仓 + 看板，零第三方依赖 |
 | `分析/pandas版/` | pandas 独立复现同一套口径 | 与 SQL **8 项逐项全等**；图表纯手写 SVG，不依赖 matplotlib |
 | `分析/流水线/` | 端到端流水线 | 采集→清洗→入库→指标→日报→核数，产出 `日报.md` / `证据.json` / `trace.jsonl` |
-| `tests/pytest/` | 35 条 pytest | 质检逻辑 20 + 爬虫 9 + 流水线 6 |
-| `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI |
+| `tests/pytest/` | 39 条 pytest | 质检逻辑 20 + 盲区评估 4 + 爬虫 9 + 流水线 6 |
+| `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI + 质检盲区评估 |
 
 ### 跑法
 
