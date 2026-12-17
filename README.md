@@ -2,9 +2,13 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
+> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, and 35 pytest tests pass in ~3.4s; both run in GitHub Actions CI (on push and weekly).
+
 数据集为 104 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。数据量小，工作重点放在各环节的问题定位：质检默认阈值在 104 张里报出 24 张"有问题"，多数标注本身准确；测试集仅 4 张，指标波动较大。
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
+
+本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；35 条 pytest 3.40 秒全过。
 
 ## 一键启动
 
