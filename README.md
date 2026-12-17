@@ -2,13 +2,13 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
-> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, the blind-spot audit injects 9 defect types on all 96 clean images (4 in-bound semantic/position types are missed 100% of the time), and 39 pytest tests pass in ~3.6s; all run in GitHub Actions CI (on push and weekly).
+> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, the blind-spot audit injects 9 defect types on all 96 clean images (4 in-bound semantic/position types are missed 100% of the time), an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), and 42 pytest tests pass in ~4.4s; CI runs on push and weekly.
 
 数据集为 104 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。数据量小，工作重点放在各环节的问题定位：质检默认阈值在 104 张里报出 24 张"有问题"，多数标注本身准确；测试集仅 4 张，指标波动较大。
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
 
-本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；39 条 pytest 3.58 秒全过；缺陷注入盲区评估 96 张干净图 × 9 类缺陷约 0.1 秒跑完。
+本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；42 条 pytest 4.35 秒全过；缺陷注入盲区评估 96 张干净图 × 9 类缺陷约 0.1 秒跑完；大模型生成 12 条接口测试用例（glm-4-flash）19.6 秒，合法 12/12，自动抓出 3 条预期状态码与人工用例冲突。
 
 ## 一键启动
 
@@ -38,6 +38,7 @@
 | `项目文档/` | 项目说明、接口契约、标注规范、质检规则、质检报告、质检盲区报告 | — |
 | `tools/label_audit.py` | 标注质检命令行工具，纯标准库，6 条规则查单张图标注 |
 | `tools/qc_blindspot.py` | 质检盲区评估：对干净图逐类注入 9 种标注缺陷，统计每条规则的检出率与漏检边界 | Python |
+| `tools/case_gen.py` | 大模型按接口契约生成测试用例：JSON 抽取/字段校验/去重/错误码覆盖/与人工用例状态码冲突比对 | Python |
 | `tools/split_audit.py` | 数据集划分审计，纯标准库，查图/标对应、跨子集 md5 查重、类别分布、框数 | Python |
 
 ## 两个推理服务是什么关系
@@ -116,6 +117,32 @@ python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92   # 约 0.1
 python -m pytest tests/pytest/test_blindspot.py -q                      # 4 条单测：变异函数/检出率/基线排除/CLI 报告
 ```
 
+## 用大模型生成接口测试用例（含确定性的质量校验）
+
+`tools/case_gen.py` 把「读接口契约 → 生成用例 → 校验」串起来：纯标准库读 `项目文档/接口契约.md` 与 `测试/测试用例.md` 的已有标题，调 OpenAI 兼容模型（本机用智谱 `glm-4-flash`）产出 JSON 用例，再**用确定性规则验收模型输出**——抽 JSON 数组、字段/类别校验、标题去重、8 个错误码的文本覆盖统计，以及对同标题人工用例比对预期状态码，冲突自动列清单。
+
+本机实测（2026-12-17，12 条，耗时 19.6 秒）：
+
+| 指标 | 结果 |
+|---|---|
+| 模型返回 / 字段合法 / 去重后 | 12 / 12（100%）/ 12 |
+| 类别分布 | 正常 2、边界 2、异常 8（边界偏少） |
+| 契约错误码覆盖 | 6/8（400、404、405、413、502、503；缺 500、504），文本匹配口径 |
+| 与已有手工用例标题重复 | 9 条（如健康检查、正常推理、空请求体） |
+| **与人工用例预期状态码冲突（自动比对）** | **3 条**：AI-02 后端离线写 503（人工 200）、AI-04 空请求体写 413（人工 400）、AI-08 后端不可用写 502（人工 503） |
+
+结论：模型能把契约写成格式完全合法的用例，但会照抄标题、预期写错状态码——**生成的东西不能直接并入用例库**。所以脚本把「格式合法」和「事实对不对」分开验收：前者自动查，后者给出冲突清单交人工复核；本次输出只作为草案（`测试/AI生成测试用例.json`），没有修改原有 20 条手工用例，也没有逐条对服务执行。
+
+```bash
+# 真实生成（key 放在本地 JSON 或 CASE_GEN_API_KEY，不提交）
+python tools/case_gen.py --config ../ProjectQA_RAG/src/llm_config.json --num 12 \
+    --out 测试/AI生成测试用例.json --report 测试/AI生成测试用例评估.md
+python tools/case_gen.py --dry-run          # 只看提示词长度，不联网
+python -m pytest tests/pytest/test_case_gen.py -q   # 3 条单测：解析/校验与冲突/假模型 CLI 端到端
+```
+
+报告：[测试/AI生成测试用例评估.md](测试/AI生成测试用例评估.md)。
+
 ## 文档
 
 文档都在 `项目文档/`，按"接手的人怎么用"来组织：
@@ -151,7 +178,7 @@ python -m pytest tests/pytest/test_blindspot.py -q                      # 4 条�
 | `分析/` | 标准库 SQL 分析（主链路） | 7 组查询 + ODS/DWD/ADS 三层数仓 + 看板，零第三方依赖 |
 | `分析/pandas版/` | pandas 独立复现同一套口径 | 与 SQL **8 项逐项全等**；图表纯手写 SVG，不依赖 matplotlib |
 | `分析/流水线/` | 端到端流水线 | 采集→清洗→入库→指标→日报→核数，产出 `日报.md` / `证据.json` / `trace.jsonl` |
-| `tests/pytest/` | 39 条 pytest | 质检逻辑 20 + 盲区评估 4 + 爬虫 9 + 流水线 6 |
+| `tests/pytest/` | 42 条 pytest | 质检逻辑 20 + 盲区评估 4 + 用例生成 3 + 爬虫 9 + 流水线 6 |
 | `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI + 质检盲区评估 |
 
 ### 跑法
