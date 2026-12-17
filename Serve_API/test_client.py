@@ -1,7 +1,10 @@
 # -*- coding: utf-8 -*-
 """API 测试客户端：服务启动后运行，验证 /health 与 /predict"""
+import os
 import sys
-sys.path.insert(0, r'D:\Pythonproject\_pylibs')
+_EXTLIB = r'D:\Pythonproject\_pylibs'
+if os.path.isdir(_EXTLIB) and _EXTLIB not in sys.path:
+    sys.path.insert(0, _EXTLIB)
 
 import glob
 import json
@@ -13,7 +16,9 @@ BASE = 'http://127.0.0.1:8000'
 r = requests.get(BASE + '/health', timeout=10)
 print('HEALTH:', r.status_code, json.dumps(r.json(), ensure_ascii=False))
 
-imgs = sorted(glob.glob(r'D:\Pythonproject\Banana_Ripeness\dataset\test\images\*.png'))
+TEST_IMG_DIR = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), '..', 'Banana_Ripeness', 'dataset', 'test', 'images'))
+imgs = sorted(glob.glob(os.path.join(TEST_IMG_DIR, '*.png')))
 if not imgs:
     print('没有测试图片'); sys.exit(1)
 
