@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""香蕉成熟度检测 · FastAPI 推理服务
+r"""香蕉成熟度检测 · FastAPI 推理服务
 启动：
     启动.bat
     或: set PYTHONPATH=D:\Pythonproject\_pylibs && python main.py
@@ -13,7 +13,9 @@ import os
 import sys
 import time
 
-sys.path.insert(0, r'D:\Pythonproject\_pylibs')
+_EXTLIB = r'D:\Pythonproject\_pylibs'
+if os.path.isdir(_EXTLIB) and _EXTLIB not in sys.path:
+    sys.path.insert(0, _EXTLIB)
 
 import numpy as np
 from fastapi import FastAPI, File, UploadFile
@@ -30,7 +32,8 @@ except ImportError:
 from PIL import Image
 
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model.onnx')
-FALLBACK_WEIGHTS = r'D:\Pythonproject\Banana_Ripeness\runs\banana\weights\best.pt'
+FALLBACK_WEIGHTS = os.path.normpath(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), '..', 'Banana_Ripeness', 'runs', 'banana', 'weights', 'best.pt'))
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'static')
 CLASS_NAMES = {0: 'unripe', 1: 'ripe', 2: 'overripe', 3: 'rotten'}
 CONF = 0.25
