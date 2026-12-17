@@ -59,7 +59,7 @@ pip install ultralytics fastapi uvicorn onnxruntime pillow numpy
 
 python AutoLabel_Tool/app.py        # 标注工具（GUI）
 python Train_Pipeline/evaluate.py   # 评估
-python Serve_API/main.py            # 推理服务，默认 8000
+python Serve_API/main.py            # 推理服务，默认 0.0.0.0:8000（API_HOST 可改回 127.0.0.1）
 python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92   # 质检，不用装依赖
 python tools/split_audit.py --selftest                    # 划分审计自测，五条规则全触发
 python tools/split_audit.py                              # 划分审计：查图/标对应与跨子集重复
@@ -178,12 +178,12 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 原生小程序（WXML/WXSS/JS，无 npm 依赖），调用本仓库的 `POST /predict`：
 
 - 选图 / 拍照（`wx.chooseMedia`）或「用示例图片」（`images/sample.png`，即数据集 `test_001.png`，416×416）；
-- `wx.uploadFile`（`name: 'file'`）上传到 `http://127.0.0.1:8000/predict`，`project.config.json` 已设 `urlCheck: false`（本地调试不校验域名）；
+- `wx.uploadFile`（`name: 'file'`）上传到 `http://127.0.0.1:8000/predict`（真机走 `app.js` 里的 `API_LAN`，即电脑局域网 IP），`project.config.json` 已设 `urlCheck: false`（本地调试不校验域名）；
 - 用 `canvas type="2d"` 按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕）；
-- 下方列出每个目标的类别、置信度与框坐标，顶部显示 `/health` 状态（推理后端 onnxruntime / ultralytics），服务地址可在页面里改（换局域网 IP 供真机预览；手机访问不到 127.0.0.1）；
+- 下方列出每个目标的类别、置信度与框坐标，顶部显示 `/health` 状态（推理后端 onnxruntime / ultralytics）；服务地址可在页面里改并保存（换 Wi-Fi / 热点后改成电脑新的局域网 IP）；
 - 非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
 
-导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → AppID 用测试号（`touristappid`）→ 先启动 `Serve_API`（8000 端口）→ 用示例图片点「开始检测」。目录、字段映射与真机预览说明见 [miniprogram/README.md](miniprogram/README.md)。
+导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → AppID 点「测试号」→ 先启动 `Serve_API`（8000 端口，默认监听 `0.0.0.0`）→ 用示例图片点「开始检测」。真机预览时开发者工具点「预览」扫码，手机自动用 `app.js` 里的 `API_LAN`（电脑局域网 IP）。目录、字段映射与真机排查说明见 [miniprogram/README.md](miniprogram/README.md)。
 
 ## 文档
 

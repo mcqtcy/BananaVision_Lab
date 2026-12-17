@@ -24,3 +24,6 @@ logs/
 
 # 流水线中间库（可删、随时重建）
 分析/流水线/pipeline.db
+
+# 微信开发者工具的个人本地配置
+miniprogram/project.private.config.json
