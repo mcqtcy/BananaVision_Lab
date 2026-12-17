@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
-> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, the blind-spot audit injects 9 defect types on all 96 clean images (4 in-bound semantic/position types are missed 100% of the time), an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), and 42 pytest tests pass in ~4.4s; CI runs on push and weekly.
+> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, the blind-spot audit injects 9 defect types on all 96 clean images (4 in-bound semantic/position types are missed 100% of the time), an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 42 offline unit tests pass in ~4.4s and 15 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
 
 数据集为 104 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。数据量小，工作重点放在各环节的问题定位：质检默认阈值在 104 张里报出 24 张"有问题"，多数标注本身准确；测试集仅 4 张，指标波动较大。
 
@@ -143,6 +143,36 @@ python -m pytest tests/pytest/test_case_gen.py -q   # 3 条单测：解析/校�
 
 报告：[测试/AI生成测试用例评估.md](测试/AI生成测试用例评估.md)。
 
+## 接口自动化与 Postman 集合（2026-12-17 补充）
+
+服务启动后跑真实 HTTP 请求（pytest + requests），不是函数内调用：
+
+```bash
+启动.bat 3                              # 或 python Serve_API/main.py
+python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函数，含 2 组参数化）
+```
+
+| 分组 | 用例 | 预期 |
+|---|---|---|
+| 服务状态 | `GET /health` | 200；status=ok、backend 为 onnxruntime/ultralytics、四类映射固定 |
+| 服务状态 | `GET /` | 200；text/html；标题「香蕉成熟度检测」 |
+| 契约 | `GET /openapi.json` | /predict 为 multipart、file 字段 required 且 binary、声明 422 |
+| 正常推理 | `POST /predict`（image/png） | 200；image_size 与原图一致；num_detections==len(detections)；类别/置信度/框合法且降序 |
+| 正常推理 | `POST /predict`（octet-stream） | 200；同样出框 |
+| 坐标还原 | 1040×520 画布贴 320×320 香蕉图 | image_size=[1040,520]；框与贴图区 IoU>0.6，且坐标超出原图 416 的边（letterbox 缩放与 padding 被还原回原图） |
+| 异常 | Content-Type=text/plain、application/json | 415；error 提示仅支持图片上传 |
+| 异常 | 非图片字节（image/png、octet-stream） | 400；{"error":"图片无法解析"} |
+| 异常 | 0 字节文件 | 400；同上 |
+| 异常 | 不带请求体 POST /predict | 422；detail[0].loc=["body","file"]、type=missing |
+| 异常 | GET /predict、POST /health | 405；Allow 含 POST |
+| 异常 | `GET /nope` | 404；返回 detail |
+| 并发 | 6 并发（3×/health + 3×/predict） | 全部 200，结构不串 |
+
+- 服务没起时整个文件 skip，不影响离线单测；`tests/api` 不在 CI 的 `tests/pytest` 路径里，CI 不用装 fastapi/onnxruntime。
+- Postman 集合在 `测试/postman/`：4 个文件夹、9 条请求，每条带断言脚本；导入集合与 `BananaVision_Local` 环境即可运行（`image_path` 默认相对仓库根目录，找不到文件时改成绝对路径）。
+- 写用例的过程中把 `项目文档/接口契约.md` 的错误码表补齐：原先漏了 415（两版都有）与 422（Python 缺 file 字段），404/405 也并非只有 Java 返回；错误体形状按两版实际响应分开写（Java 与 Python 的 400/415/500 是 `{"error": ...}`，Python 的 404/405/422 是 FastAPI 默认 `{"detail": ...}`）。
+
+
 ## 文档
 
 文档都在 `项目文档/`，按"接手的人怎么用"来组织：
@@ -160,7 +190,7 @@ python -m pytest tests/pytest/test_case_gen.py -q   # 3 条单测：解析/校�
 - [分析/看板/数据看板.html](分析/看板/数据看板.html)：数据质量看板（类别均衡、子集划分、阈值敏感度、构图集中度），6 张卡的数字全部由 `queries.sql` 从 `banana.db` 查出，SVG 手写、离线可开
 - [分析/数仓/README.md](分析/数仓/README.md)：把原始标注拆成 ODS / DWD / ADS 三层，DWD 里带数据质量校验视图，ADS 出 5 张指标表供看板直接读；脚本 [`数仓/warehouse_layers.sql`](分析/数仓/warehouse_layers.sql) 可直接 `sqlite3 banana.db < 数仓/warehouse_layers.sql` 跑
 - [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
-- [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)
+- [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)
 
 ---
 
@@ -179,6 +209,7 @@ python -m pytest tests/pytest/test_case_gen.py -q   # 3 条单测：解析/校�
 | `分析/pandas版/` | pandas 独立复现同一套口径 | 与 SQL **8 项逐项全等**；图表纯手写 SVG，不依赖 matplotlib |
 | `分析/流水线/` | 端到端流水线 | 采集→清洗→入库→指标→日报→核数，产出 `日报.md` / `证据.json` / `trace.jsonl` |
 | `tests/pytest/` | 42 条 pytest | 质检逻辑 20 + 盲区评估 4 + 用例生成 3 + 爬虫 9 + 流水线 6 |
+| `tests/api/`、`测试/postman/` | 接口自动化 15 条 + Postman 集合 9 条请求 | 对运行中的 Python 服务（8000）发真实请求：健康检查、OpenAPI 契约、正常推理、letterbox 坐标还原、415/400/422/405/404、6 并发 |
 | `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI + 质检盲区评估 |
 
 ### 跑法

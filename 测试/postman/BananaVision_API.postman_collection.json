@@ -1,0 +1,319 @@
+{
+  "info": {
+    "_postman_id": "b7c1e0a2-4d8f-4c1a-9a61-7f0d2c3b9e17",
+    "name": "BananaVision 推理服务 API",
+    "description": "香蕉成熟度检测 Python 推理服务（Serve_API/，默认 http://127.0.0.1:8000）的接口集合。先启动服务（启动.bat 3 或 python Serve_API/main.py），导入环境 BananaVision_Local 后按文件夹顺序运行。挂载 4 个文件夹、9 条请求，每条请求带断言脚本。",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 服务状态",
+      "item": [
+        {
+          "name": "健康检查 GET /health",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('status=ok，返回后端与四类映射', () => {",
+                  "    pm.expect(d.status).to.eql('ok');",
+                  "    pm.expect(['onnxruntime', 'ultralytics']).to.include(d.backend);",
+                  "    pm.expect(d.classes).to.eql({'0': 'unripe', '1': 'ripe', '2': 'overripe', '3': 'rotten'});",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "服务状态、推理后端、模型文件与类别表。"
+          }
+        },
+        {
+          "name": "试用页 GET /",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+                  "pm.test('返回 HTML', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('text/html'));",
+                  "pm.test('页面标题为香蕉成熟度检测', () => pm.expect(pm.response.text()).to.include('香蕉成熟度检测'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            },
+            "description": "中文试用页。"
+          }
+        },
+        {
+          "name": "OpenAPI 契约 GET /openapi.json",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+                  "const doc = pm.response.json();",
+                  "pm.test('声明 /health 与 /predict', () => {",
+                  "    pm.expect(doc.paths).to.have.property('/health');",
+                  "    pm.expect(doc.paths).to.have.property('/predict');",
+                  "});",
+                  "pm.test('/predict 是 multipart 且 file 必填', () => {",
+                  "    const post = doc.paths['/predict'].post;",
+                  "    const ref = post.requestBody.content['multipart/form-data'].schema.$ref.split('/').pop();",
+                  "    const schema = doc.components.schemas[ref];",
+                  "    pm.expect(schema.required).to.include('file');",
+                  "    pm.expect(schema.properties.file.format).to.eql('binary');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/openapi.json",
+              "host": ["{{base_url}}"],
+              "path": ["openapi.json"]
+            },
+            "description": "OpenAPI 3.1 文档：/predict 的上传字段与 422 校验响应都在里面。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 推理（正常）",
+      "item": [
+        {
+          "name": "上传香蕉图 POST /predict",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('返回结构完整', () => {",
+                  "    pm.expect(d.image_size.length).to.eql(2);",
+                  "    pm.expect(d.num_detections).to.eql(d.detections.length);",
+                  "    pm.expect(d.inference_ms).to.be.above(0);",
+                  "    pm.expect(['onnxruntime', 'ultralytics']).to.include(d.backend);",
+                  "});",
+                  "pm.test('检测框在原图范围内且按置信度降序', () => {",
+                  "    const w = d.image_size[0]; const h = d.image_size[1]; let prev = 1.1;",
+                  "    d.detections.forEach(det => {",
+                  "        pm.expect(['unripe', 'ripe', 'overripe', 'rotten']).to.include(det.class_name);",
+                  "        pm.expect(det.confidence).to.be.within(0, 1);",
+                  "        pm.expect(det.confidence).to.be.at.most(prev); prev = det.confidence;",
+                  "        const b = det.bbox_xyxy;",
+                  "        pm.expect(b[0]).to.be.at.least(0); pm.expect(b[1]).to.be.at.least(0);",
+                  "        pm.expect(b[2]).to.be.at.most(w); pm.expect(b[3]).to.be.at.most(h);",
+                  "        pm.expect(b[2]).to.be.above(b[0]); pm.expect(b[3]).to.be.above(b[1]);",
+                  "    });",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{image_path}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["{{base_url}}"],
+              "path": ["predict"]
+            },
+            "description": "multipart/form-data，字段名 file，传 jpg 或 png。"
+          }
+        },
+        {
+          "name": "二进制流上传 POST /predict（octet-stream）",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('与 image/png 一样能推理', () => {",
+                  "    pm.expect(d.num_detections).to.eql(d.detections.length);",
+                  "    pm.expect(d.num_detections).to.be.at.least(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": "{{image_path}}",
+                  "contentType": "application/octet-stream"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["{{base_url}}"],
+              "path": ["predict"]
+            },
+            "description": "Content-Type 为 application/octet-stream 的二进制图片也放行。"
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 异常与契约",
+      "item": [
+        {
+          "name": "缺 file 字段 → 422",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 422', () => pm.response.to.have.status(422));",
+                  "const d = pm.response.json();",
+                  "pm.test('定位到 body.file 且类型为 missing', () => {",
+                  "    pm.expect(d.detail[0].loc).to.eql(['body', 'file']);",
+                  "    pm.expect(d.detail[0].type).to.eql('missing');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["{{base_url}}"],
+              "path": ["predict"]
+            },
+            "description": "不带请求体直接 POST：FastAPI 表单校验返回 422。"
+          }
+        },
+        {
+          "name": "GET /predict → 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 405', () => pm.response.to.have.status(405));",
+                  "pm.test('Allow 头包含 POST', () => pm.expect(pm.response.headers.get('Allow')).to.include('POST'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/predict",
+              "host": ["{{base_url}}"],
+              "path": ["predict"]
+            },
+            "description": "方法不对。"
+          }
+        },
+        {
+          "name": "POST /health → 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 405', () => pm.response.to.have.status(405));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            },
+            "description": "健康检查只接受 GET。"
+          }
+        },
+        {
+          "name": "不存在的路径 → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('状态码 404', () => pm.response.to.have.status(404));",
+                  "pm.test('返回 detail 字段', () => pm.expect(pm.response.json()).to.have.property('detail'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/nope",
+              "host": ["{{base_url}}"],
+              "path": ["nope"]
+            },
+            "description": "未注册路径。"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    }
+  ]
+}
