@@ -201,4 +201,7 @@ async def predict(file: UploadFile = File(..., description='香蕉图片文件')
 
 if __name__ == '__main__':
     import uvicorn
-    uvicorn.run(app, host='127.0.0.1', port=8000)
+    # 默认监听 0.0.0.0，手机预览时才能通过电脑的局域网 IP 访问；只想本机用可设 API_HOST=127.0.0.1
+    host = os.environ.get('API_HOST', '0.0.0.0')
+    port = int(os.environ.get('API_PORT', '8000'))
+    uvicorn.run(app, host=host, port=port)

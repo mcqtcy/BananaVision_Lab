@@ -7,8 +7,8 @@
 
 ```
 miniprogram/
-├─ app.js / app.json / app.wxss    全局配置，apiBase 默认 http://127.0.0.1:8000
-├─ project.config.json             测试号 AppID（touristappid），已关闭域名校验（urlCheck: false）
+├─ app.js / app.json / app.wxss    全局配置：开发者工具默认 http://127.0.0.1:8000，真机默认 API_LAN（电脑局域网 IP）
+├─ project.config.json             测试号 AppID，已关闭域名校验（urlCheck: false）
 ├─ sitemap.json
 ├─ images/sample.png               示例图片（来自数据集 test_001.png，416×416）
 └─ pages/index/
@@ -66,7 +66,11 @@ miniprogram/
 
 ## 真机预览
 
-手机上访问不到 `127.0.0.1`：把电脑和手机连同一个 Wi-Fi，在页面顶部把服务地址改成 `http://<电脑局域网IP>:8000` 并保存；同时把后端监听地址改为 `0.0.0.0`（`uvicorn.run(app, host='0.0.0.0', port=8000)`）。真机只能在开发版 / 体验版里关闭域名校验，正式版需要 HTTPS 和已备案域名。
+手机上访问不到 `127.0.0.1`（那是手机自己）。后端默认已监听 `0.0.0.0:8000`（可用环境变量 `API_HOST=127.0.0.1` 改回仅本机）；`app.js` 里 `API_LAN` 是给真机用的电脑局域网 IP（当前为 `http://172.22.196.37:8000`），开发者工具里仍走 `127.0.0.1`。
+
+真机步骤：手机和电脑连同一个 Wi-Fi / 热点 → 电脑启动 8000 服务（Windows 防火墙弹窗时允许「专用 / 公用网络」访问）→ 开发者工具点「预览」用微信扫码。换网络后 IP 变了：改 `app.js` 的 `API_LAN`，或在页面顶部把服务地址改成新的 `http://<电脑局域网IP>:8000` 并保存（会存进本地缓存）。
+
+排查：手机浏览器直接打开 `http://<电脑局域网IP>:8000/health`，能返回 `{"status":"ok"}` 说明网络和防火墙都通，问题在小程序地址；打不开则是热点 / 防火墙隔离，换一个共同的 Wi-Fi 再试。真机只能在开发版 / 体验版里关闭域名校验，正式版需要 HTTPS 和已备案域名。
 
 ## 当前范围
 

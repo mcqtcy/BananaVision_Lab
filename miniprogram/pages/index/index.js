@@ -5,7 +5,7 @@ const CLASS_COLOR = { unripe: '#2E9E5B', ripe: '#F5A623', overripe: '#E8590C', r
 
 Page({
   data: {
-    apiBase: 'http://127.0.0.1:8000',
+    apiBase: app.globalData.apiBase,
     health: { ok: false, text: '正在检查服务…' },
     checking: false,
     imagePath: '',
@@ -55,7 +55,7 @@ Page({
         }
       },
       fail: () => {
-        this.setData({ health: { ok: false, text: '连不上服务：先在电脑上启动 Serve_API/main.py（8000 端口）' } });
+        this.setData({ health: { ok: false, text: '连不上服务：电脑端要启动 8000 服务并允许局域网访问；真机把服务地址改成电脑的局域网 IP（如 http://172.22.196.37:8000），手机和电脑在同一 Wi-Fi/热点' } });
       },
       complete: () => this.setData({ checking: false })
     });
