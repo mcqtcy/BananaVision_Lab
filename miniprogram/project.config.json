@@ -1,0 +1,28 @@
+{
+  "description": "香蕉成熟度检测 · 微信小程序（调用 BananaVision_Lab 的 FastAPI /predict 接口）",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "file",
+        "value": "README.md"
+      }
+    ]
+  },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "BananaVision_MiniProgram",
+  "condition": {}
+}

@@ -173,6 +173,18 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 - 写用例的过程中把 `项目文档/接口契约.md` 的错误码表补齐：原先漏了 415（两版都有）与 422（Python 缺 file 字段），404/405 也并非只有 Java 返回；错误体形状按两版实际响应分开写（Java 与 Python 的 400/415/500 是 `{"error": ...}`，Python 的 404/405/422 是 FastAPI 默认 `{"detail": ...}`）。
 
 
+## 微信小程序（`miniprogram/`，2026-12-17 补充）
+
+原生小程序（WXML/WXSS/JS，无 npm 依赖），调用本仓库的 `POST /predict`：
+
+- 选图 / 拍照（`wx.chooseMedia`）或「用示例图片」（`images/sample.png`，即数据集 `test_001.png`，416×416）；
+- `wx.uploadFile`（`name: 'file'`）上传到 `http://127.0.0.1:8000/predict`，`project.config.json` 已设 `urlCheck: false`（本地调试不校验域名）；
+- 用 `canvas type="2d"` 按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕）；
+- 下方列出每个目标的类别、置信度与框坐标，顶部显示 `/health` 状态（推理后端 onnxruntime / ultralytics），服务地址可在页面里改（换局域网 IP 供真机预览；手机访问不到 127.0.0.1）；
+- 非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
+
+导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → AppID 用测试号（`touristappid`）→ 先启动 `Serve_API`（8000 端口）→ 用示例图片点「开始检测」。目录、字段映射与真机预览说明见 [miniprogram/README.md](miniprogram/README.md)。
+
 ## 文档
 
 文档都在 `项目文档/`，按"接手的人怎么用"来组织：
@@ -190,7 +202,7 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 - [分析/看板/数据看板.html](分析/看板/数据看板.html)：数据质量看板（类别均衡、子集划分、阈值敏感度、构图集中度），6 张卡的数字全部由 `queries.sql` 从 `banana.db` 查出，SVG 手写、离线可开
 - [分析/数仓/README.md](分析/数仓/README.md)：把原始标注拆成 ODS / DWD / ADS 三层，DWD 里带数据质量校验视图，ADS 出 5 张指标表供看板直接读；脚本 [`数仓/warehouse_layers.sql`](分析/数仓/warehouse_layers.sql) 可直接 `sqlite3 banana.db < 数仓/warehouse_layers.sql` 跑
 - [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
-- [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)
+- [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)、[miniprogram/README.md](miniprogram/README.md)（微信小程序）
 
 ---
 
