@@ -1,0 +1,38 @@
+.page {
+  padding: 32rpx 28rpx;
+  background: #f5f6f8;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #1f2329;
+}
+
+.hint {
+  margin: 16rpx 0 28rpx;
+  font-size: 26rpx;
+  color: #6b7280;
+  line-height: 1.6;
+}
+
+.row {
+  display: flex;
+  padding: 20rpx 0;
+  border-top: 1rpx solid #e5e7eb;
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.k {
+  width: 120rpx;
+  flex-shrink: 0;
+  color: #6b7280;
+}
+
+.v {
+  flex: 1;
+  color: #1f2329;
+}
