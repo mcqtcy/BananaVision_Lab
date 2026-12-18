@@ -157,7 +157,7 @@ def health():
     }
 
 
-@app.get('/model.onnx', summary='下载端侧推理模型',
+@app.api_route('/model.onnx', methods=['GET', 'HEAD'], summary='下载端侧推理模型',
          description='返回训练导出的 YOLOv8n ONNX 模型（约 12.3 MB），供小程序首次打开时下载到本机缓存、之后离线推理。',
          tags=['服务状态'])
 def model_file():

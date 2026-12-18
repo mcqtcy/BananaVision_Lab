@@ -8,6 +8,7 @@ const MODEL_LOCAL = wx.env.USER_DATA_PATH + '/banana_model.onnx';
 const DOWNLOAD_TIMEOUT = 30000;
 // 公网兜底地址（开发版预览不校验域名时可用；正式版/体验版需在小程序后台配置 downloadFile 合法域名）
 const MODEL_URLS = [
+  'https://xj-1564159384.cos.ap-beijing.myqcloud.com/model.onnx',
   'https://cdn.jsdelivr.net/gh/mcqtcy/BananaVision_Lab@main/Serve_API/model.onnx',
   'https://raw.githubusercontent.com/mcqtcy/BananaVision_Lab/main/Serve_API/model.onnx'
 ];
