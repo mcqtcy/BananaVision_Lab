@@ -1,6 +1,7 @@
 {
   "pages": [
-    "pages/index/index"
+    "pages/index/index",
+    "pages/modelinfo/modelinfo"
   ],
   "window": {
     "navigationBarTitleText": "香蕉成熟度检测",
@@ -10,14 +11,5 @@
     "backgroundTextStyle": "dark"
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json",
-  "subpackages": [
-    {
-      "root": "pkgmodel",
-      "name": "pkgmodel",
-      "pages": [
-        "pages/modelinfo/modelinfo"
-      ]
-    }
-  ]
+  "sitemapLocation": "sitemap.json"
 }

@@ -1,8 +1,0 @@
-<view class="page">
-  <view class="title">本机模型说明</view>
-  <view class="hint">首页的检测直接用微信小程序 AI 推理能力（wx.createInferenceSession）在本机跑下面的模型，不需要连任何服务器。</view>
-  <view wx:for="{{rows}}" wx:key="k" class="row">
-    <text class="k">{{item.k}}</text>
-    <text class="v">{{item.v}}</text>
-  </view>
-</view>

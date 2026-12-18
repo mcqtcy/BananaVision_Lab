@@ -34,9 +34,10 @@
     "condition": false
   },
   "compileType": "miniprogram",
-  "appid": "wx8eafbeaa856770ac",
+  "appid": "wx178df0bfcd55b619",
   "projectname": "BananaVision_MiniProgram",
   "condition": {},
   "simulatorPluginLibVersion": {},
-  "editorSetting": {}
+  "editorSetting": {},
+  "isGameTourist": false
 }

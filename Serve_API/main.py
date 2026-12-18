@@ -5,6 +5,7 @@ r"""香蕉成熟度检测 · FastAPI 推理服务
     或: set PYTHONPATH=D:\Pythonproject\_pylibs && python main.py
 接口：
     GET  /health    健康检查（含模型信息）
+    GET  /model.onnx 端侧 ONNX 模型下载（小程序首次打开缓存到本机）
     POST /predict   上传图片 -> JSON 检测结果
     GET  /          使用说明
 """
@@ -154,6 +155,13 @@ def health():
         'model': 'model.onnx' if BACKEND == 'onnxruntime' else FALLBACK_WEIGHTS,
         'classes': CLASS_NAMES,
     }
+
+
+@app.get('/model.onnx', summary='下载端侧推理模型',
+         description='返回训练导出的 YOLOv8n ONNX 模型（约 12.3 MB），供小程序首次打开时下载到本机缓存、之后离线推理。',
+         tags=['服务状态'])
+def model_file():
+    return FileResponse(MODEL_PATH, media_type='application/octet-stream', filename='model.onnx')
 
 
 ALLOWED_CONTENT_TYPES = ('image/', 'application/octet-stream')

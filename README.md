@@ -175,15 +175,16 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 
 ## 微信小程序（`miniprogram/`，2026-12-17 补充）
 
-原生小程序（WXML/WXSS/JS，无 npm 依赖），默认**端侧推理**：在手机本机用微信小程序 AI 推理能力（`wx.createInferenceSession`）加载 `pkgmodel/model.onnx`（YOLOv8n，12.3 MB，放在分包里），不连服务器、离线可用。
+原生小程序（WXML/WXSS/JS，无 npm 依赖），**端侧推理**：用微信小程序 AI 推理能力（`wx.createInferenceSession`）在手机本机跑 YOLOv8n ONNX 模型。模型（约 12.3 MB）不放代码包（单个分包上限 2 MB，且预览会过滤无依赖文件），首次打开时经 `GET /model.onnx` 下载到 `USER_DATA_PATH/banana_model.onnx` 缓存，之后直接读本地文件、**离线可用**。
 
 - 选图 / 拍照（`wx.chooseMedia`）或「用示例图片」（`images/sample.png`，即数据集 `test_001.png`，416×416）；
+- 模型下载顺序：本机缓存 → 页面「服务地址」+ `/model.onnx`（真机用电脑局域网 IP）→ 公网 CDN 兜底（开发版预览不校验域名时）；全部失败会逐条显示 URL 与报错；
 - 前处理：letterbox 到 640×640、`#727272` 灰底、`/255` 归一化、NCHW float32；输出 `output0 [1,8,8400]`，置信度阈值 0.25，逐类 NMS IoU 0.45，坐标按 letterbox 还原（与 `Serve_API/main.py` 一致，JS 后处理与后端对照结果一致）；
 - 用 `canvas type="2d"` 按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕）；
 - 页面顶部显示本机模型状态（可重试、可进「本机模型说明」页），下方列出每个目标的类别、置信度与框坐标；
-- 保留远程降级模式（页面点「改用远程服务」）：`wx.uploadFile`（`name: 'file'`）上传到 `http://127.0.0.1:8000/predict`（真机走 `app.js` 的 `API_LAN`），非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
+- 保留远程降级模式（页面点「改用远程服务」）：`wx.uploadFile`（`name: 'file'`）上传到 `{apiBase}/predict`；非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
 
-导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → AppID 点「测试号」→ 「编译」后首页显示「本机模型就绪」→ 用示例图片点「开始检测」。手机上体验点工具栏「预览」扫码（开发版即可，测试号不支持上传代码但支持预览）。结构与排查说明见 [miniprogram/README.md](miniprogram/README.md)。
+导入方式：微信开发者工具 → 导入项目 → 目录选 `miniprogram/` → 「编译」后等首页显示「本机模型就绪 · 离线可用」→ 用示例图片点「开始检测」。手机上点工具栏「预览」扫码（开发版）；开发者工具模拟器不支持 `wx.createInferenceSession`，会自动切到远程服务看效果。体验版/正式版需在小程序后台配置 downloadFile 合法域名（正式 AppID 见 `project.config.json`）。结构与排查说明见 [miniprogram/README.md](miniprogram/README.md)。
 
 ## 文档
 
