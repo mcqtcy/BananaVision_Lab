@@ -1,5 +1,5 @@
 .page {
-  padding: 24rpx 24rpx 48rpx;
+  padding: 24rpx 24rpx calc(48rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
 
@@ -30,7 +30,7 @@
 
 .status-row {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 12rpx;
 }
 
@@ -39,6 +39,7 @@
   height: 16rpx;
   border-radius: 50%;
   flex-shrink: 0;
+  margin-top: 12rpx;
 }
 
 .dot-ok {
@@ -54,6 +55,7 @@
   font-size: 26rpx;
   color: #374151;
   line-height: 1.4;
+  word-break: break-all;
 }
 
 .mini-btn {
@@ -64,6 +66,7 @@
   background: #f2f3f5;
   color: #374151;
   border-radius: 10rpx;
+  flex-shrink: 0;
 }
 
 .api-row {
@@ -103,10 +106,15 @@
   border-radius: 14rpx;
   background: #f2f3f5;
   color: #1f2329;
+  transition: opacity 0.15s;
 }
 
 .btn::after {
   border: none;
+}
+
+.btn:active {
+  opacity: 0.85;
 }
 
 .btn.primary {
@@ -117,8 +125,9 @@
 .btn.detect {
   margin-top: 24rpx;
   width: 100%;
-  background: #1f2329;
+  background: linear-gradient(135deg, #2b2f36, #1f2329);
   color: #ffffff;
+  letter-spacing: 2rpx;
 }
 
 .btn.detect[disabled] {
