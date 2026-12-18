@@ -4,17 +4,14 @@ const SIZE = 640;
 const CONF = 0.25;
 const IOU = 0.45;
 const CLASS_NAMES = ['unripe', 'ripe', 'overripe', 'rotten'];
-const SUBPKG = 'pkgmodel';
-const MODEL_IN_PKG = SUBPKG + '/model.onnx';
 const MODEL_LOCAL = wx.env.USER_DATA_PATH + '/banana_model.onnx';
+const DOWNLOAD_TIMEOUT = 30000;
+// 公网兜底地址（开发版预览不校验域名时可用；正式版/体验版需在小程序后台配置 downloadFile 合法域名）
+const MODEL_URLS = [
+  'https://cdn.jsdelivr.net/gh/mcqtcy/BananaVision_Lab@main/Serve_API/model.onnx',
+  'https://raw.githubusercontent.com/mcqtcy/BananaVision_Lab/main/Serve_API/model.onnx'
+];
 const C_LEN = 8 * 8400;
-
-function loadSubpackage() {
-  return new Promise((resolve) => {
-    if (!wx.loadSubpackage) return resolve();
-    wx.loadSubpackage({ name: SUBPKG, complete: () => resolve() });
-  });
-}
 
 function createSession(modelPath) {
   return new Promise((resolve, reject) => {
@@ -58,31 +55,120 @@ function createSession(modelPath) {
   });
 }
 
-function copyToLocal() {
-  return new Promise((resolve, reject) => {
-    wx.getFileSystemManager().copyFile({
-      srcPath: MODEL_IN_PKG,
-      destPath: MODEL_LOCAL,
-      success: () => resolve(MODEL_LOCAL),
-      fail: (e) => reject(new Error('复制模型失败：' + ((e && e.errMsg) || '')))
-    });
+function dropLocal() {
+  return new Promise((resolve) => {
+    try {
+      wx.getFileSystemManager().unlink({ filePath: MODEL_LOCAL, complete: () => resolve() });
+    } catch (e) {
+      resolve();
+    }
   });
 }
 
-let sessionPromise = null;
-
-// 加载模型：优先直接用分包里的路径；该路径不被支持时复制到用户目录再加载。
-function load() {
-  if (!sessionPromise) {
-    sessionPromise = loadSubpackage()
-      .then(() => createSession(MODEL_IN_PKG))
-      .catch(() => copyToLocal().then((p) => createSession(p)))
-      .catch((e) => {
-        sessionPromise = null;
-        throw e;
+function hasLocal() {
+  return new Promise((resolve) => {
+    try {
+      wx.getFileSystemManager().stat({
+        path: MODEL_LOCAL,
+        success: (s) => {
+          const size = s && (s.size !== undefined ? s.size : (s.stats && s.stats.size));
+          resolve(size > 1000000);
+        },
+        fail: () => resolve(false)
       });
-  }
+    } catch (e) {
+      resolve(false);
+    }
+  });
+}
+
+// 下载模型到临时文件，再复制/保存到用户目录缓存（12 MB 不能放代码包：单个分包上限 2 MB，预览还会过滤无依赖文件）
+function downloadTo(url) {
+  // 先清掉可能存在的旧文件，避免 copyFile 目标已存在或残留半截文件
+  return dropLocal().then(() => new Promise((resolve, reject) => {
+    wx.downloadFile({
+      url,
+      timeout: DOWNLOAD_TIMEOUT,
+      success: (res) => {
+        if (res.statusCode !== 200) {
+          return reject(new Error('HTTP ' + res.statusCode));
+        }
+        const fs = wx.getFileSystemManager();
+        fs.copyFile({
+          srcPath: res.tempFilePath,
+          destPath: MODEL_LOCAL,
+          success: () => resolve(MODEL_LOCAL),
+          fail: () => {
+            fs.saveFile({
+              tempFilePath: res.tempFilePath,
+              filePath: MODEL_LOCAL,
+              success: (r) => resolve((r && r.savedFilePath) || MODEL_LOCAL),
+              fail: (e2) => reject(new Error('保存模型失败：' + ((e2 && e2.errMsg) || (e2 && e2.message) || String(e2))))
+            });
+          }
+        });
+      },
+      fail: (e) => reject(new Error((e && e.errMsg) || 'downloadFile 失败'))
+    });
+  }));
+}
+
+let sessionPromise = null;
+let defaultUrls = [];
+
+function noCache() {
+  const e = new Error('本机还没有模型缓存');
+  e.code = 'nocache';
+  return e;
+}
+
+// 加载顺序：①本机缓存 banana_model.onnx 直接建 session；②缓存不存在/损坏时才依次从模型地址下载（先局域网 8000，再公网兜底）。
+// modelUrls 由页面传入（如 ['http://172.22.196.37:8000/model.onnx']）。
+function load(modelUrls) {
+  if (modelUrls) defaultUrls = modelUrls;
+  if (sessionPromise) return sessionPromise;
+  const urls = [];
+  defaultUrls.concat(MODEL_URLS).forEach((u) => {
+    if (u && urls.indexOf(u) < 0) urls.push(u);
+  });
+  const errs = [];
+  const note = (label, e) => {
+    if (e && e.code === 'nocache') return;
+    errs.push(label + ' → ' + ((e && e.message) || e));
+  };
+
+  const fromNetwork = () => new Promise((resolve, reject) => {
+    let i = 0;
+    (function next() {
+      if (i >= urls.length) {
+        return reject(new Error('模型下载失败：' + (errs.join('；') || '没有可用地址')));
+      }
+      const url = urls[i++];
+      downloadTo(url).then(createSession).then(resolve, (e) => {
+        note(url, e);
+        dropLocal().then(next);
+      });
+    })();
+  });
+
+  sessionPromise = hasLocal().then((ok) => {
+    if (!ok) return Promise.reject(noCache());
+    return createSession(MODEL_LOCAL).catch((e) => {
+      note('本机缓存加载失败', e);
+      return dropLocal().then(() => Promise.reject(noCache()));
+    });
+  }).catch((e) => {
+    note('本机缓存', e);
+    return fromNetwork();
+  }).catch((e) => {
+    sessionPromise = null;
+    throw e;
+  });
   return sessionPromise;
+}
+
+function reset() {
+  sessionPromise = null;
 }
 
 // 缩放（bilinear）、贴到 640×640 的 #727272 灰底、转 NCHW float32（/255）
@@ -206,11 +292,14 @@ function run(imagePath, imgW, imgH) {
 
 module.exports = {
   load,
+  reset,
   run,
   preprocess,
   postprocess,
   SIZE,
   CONF,
   IOU,
-  CLASS_NAMES
+  CLASS_NAMES,
+  MODEL_URLS,
+  MODEL_LOCAL
 };

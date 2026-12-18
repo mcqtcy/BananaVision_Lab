@@ -31,15 +31,36 @@ Page({
   initModel() {
     if (this._initing) return;
     this._initing = true;
-    this.setData({ loadingModel: true, modelOk: false, modelText: '正在加载本机模型（约 12 MB，首次稍慢）…' });
-    detector.load()
+    if (!this.data.modelOk) detector.reset();
+    const apiBase = (this.data.apiBase || '').trim().replace(/\/+$/, '');
+    const urls = apiBase ? [apiBase + '/model.onnx'] : [];
+    const hasLocal = wx.getFileSystemManager && wx.getStorageSync('modelCached');
+    this.setData({
+      loadingModel: true,
+      modelOk: false,
+      modelText: hasLocal ? '正在加载本机已缓存的模型…' : '正在加载本机模型：首次需下载约 12 MB 到本机，之后离线可用…'
+    });
+    detector.load(urls)
       .then(() => {
+        wx.setStorageSync('modelCached', 1);
         this.setData({ modelOk: true, modelText: '本机模型就绪 · 离线可用（YOLOv8n ONNX）' });
       }, (e) => {
-        this.setData({
-          modelOk: false,
-          modelText: '本机模型加载失败：' + ((e && e.message) || e) + '（可点右侧重试，或改用远程服务）'
-        });
+        const msg = (e && e.message) || String(e);
+        const info = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync();
+        if (info.platform === 'devtools') {
+          // 开发者工具模拟器不支持本机 AI 推理，自动切到远程服务（需电脑上已启动 8000 服务）
+          this.setData({
+            modelOk: false,
+            remoteMode: true,
+            modelText: '开发者工具不支持本机推理：点右上角「预览」用手机扫码可离线检测；模拟器已自动改用远程服务'
+          });
+          this.checkHealth();
+        } else {
+          this.setData({
+            modelOk: false,
+            modelText: '本机模型加载失败：' + msg + '（点右侧重试；或改用远程服务）'
+          });
+        }
       })
       .then(() => {
         this._initing = false;
@@ -48,7 +69,7 @@ Page({
   },
 
   goModelInfo() {
-    wx.navigateTo({ url: '/pkgmodel/pages/modelinfo/modelinfo' });
+    wx.navigateTo({ url: '/pages/modelinfo/modelinfo' });
   },
 
   toggleRemote() {
@@ -88,8 +109,9 @@ Page({
           this.setData({ health: { ok: false, text: '服务返回异常（HTTP ' + res.statusCode + '）' } });
         }
       },
-      fail: () => {
-        this.setData({ health: { ok: false, text: '连不上服务：电脑端要启动 8000 服务并允许局域网访问；真机把服务地址改成电脑的局域网 IP，手机和电脑在同一 Wi-Fi/热点' } });
+      fail: (err) => {
+        const why = (err && err.errMsg) || 'request:fail';
+        this.setData({ health: { ok: false, text: '连不上服务（' + why + '）：电脑端要启动 8000 服务并允许局域网访问；手机把服务地址改成电脑的局域网 IP，手机和电脑在同一 Wi-Fi/热点' } });
       },
       complete: () => this.setData({ checking: false })
     });
