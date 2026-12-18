@@ -31,6 +31,19 @@ Page({
   initModel() {
     if (this._initing) return;
     this._initing = true;
+    const devInfo = wx.getDeviceInfo ? wx.getDeviceInfo() : wx.getSystemInfoSync();
+    if (devInfo.platform === 'devtools') {
+      // 开发者工具模拟器不支持 wx.createInferenceSession：直接走远程服务，避免白下载 12 MB 模型
+      this._initing = false;
+      this.setData({
+        loadingModel: false,
+        modelOk: false,
+        remoteMode: true,
+        modelText: '开发者工具不支持本机推理：点右上角「预览」用手机扫码；模拟器已自动改用远程服务'
+      });
+      this.checkHealth();
+      return;
+    }
     if (!this.data.modelOk) detector.reset();
     const apiBase = (this.data.apiBase || '').trim().replace(/\/+$/, '');
     const urls = apiBase ? [apiBase + '/model.onnx'] : [];
