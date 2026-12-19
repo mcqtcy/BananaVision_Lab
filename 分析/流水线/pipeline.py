@@ -258,7 +258,7 @@ def stage_report(evidence, raw, issues, bad_images, crawl_rows):
         evidence["阈值 0.8 命中"], evidence["阈值 0.92 命中"]))
     L.append("- 类别与尺度耦合：unripe 平均面积 %s，rotten 平均面积 %s，模型可能用大小当捷径。" % (
         evidence["unripe 平均面积"], evidence["rotten 平均面积"]))
-    L.append("- 爬虫库不在场时并入行为零；先跑 §分析/爬虫/crawler.py§ 再跑本流水线，采集行就会并进日报。" % ())
+    L.append("- 爬虫库不在场时并入行为零；先跑 `分析/爬虫/crawler.py` 再跑本流水线，采集行就会并进日报。")
     L.append("")
     REPORT_PATH.write_text("\n".join(L) + "\n", encoding="utf-8")
     return "\n".join(L)

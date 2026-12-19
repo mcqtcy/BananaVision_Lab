@@ -62,9 +62,10 @@ class Predictor(object):
 
 def available_models():
     """列出可选模型（按速度/精度排序）"""
-    base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '')
-    banana = r'D:\Pythonproject\Banana_Ripeness\runs\banana\weights\best.pt'
-    local_n = r'D:\Pythonproject\Banana_Ripeness\yolov8n.pt'
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # AutoLabel_Tool
+    project_root = os.path.dirname(base)                                # BananaVision_Lab
+    banana = os.path.join(project_root, 'Banana_Ripeness', 'runs', 'banana', 'weights', 'best.pt')
+    local_n = os.path.join(project_root, 'Banana_Ripeness', 'yolov8n.pt')
     items = []
     if os.path.exists(banana):
         items.append(('自训练-香蕉成熟度 best.pt（4类，最快）', banana))

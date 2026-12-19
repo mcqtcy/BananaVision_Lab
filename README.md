@@ -8,7 +8,7 @@
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
 
-本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；42 条 pytest 4.35 秒全过；缺陷注入盲区评估 96 张干净图 × 9 类缺陷约 0.1 秒跑完；大模型生成 12 条接口测试用例（glm-4-flash）19.6 秒，合法 12/12，自动抓出 3 条预期状态码与人工用例冲突。
+本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；49 条 pytest（新增 7 条重复划分单测）全过；缺陷注入盲区评估 96 张干净图 × 9 类缺陷约 0.1 秒跑完；大模型生成 12 条接口测试用例（glm-4-flash）19.6 秒，合法 12/12，自动抓出 3 条预期状态码与人工用例冲突。
 
 ## 一键启动
 
@@ -56,7 +56,7 @@
 Python：
 
 ```bash
-pip install ultralytics fastapi uvicorn onnxruntime pillow numpy
+pip install -r requirements.txt
 
 python AutoLabel_Tool/app.py        # 标注工具（GUI）
 python Train_Pipeline/evaluate.py   # 评估
@@ -66,6 +66,8 @@ python tools/split_audit.py --selftest                    # 划分审计自测�
 python tools/split_audit.py                              # 划分审计：查图/标对应与跨子集重复
 python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92   # 缺陷注入看质检盲区
 ```
+
+> 训练/评估请从项目根目录（`BananaVision_Lab`）运行；`Banana_Ripeness/data.yaml` 的 `path` 已改为相对路径。换电脑后如果 Ultralytics 仍报找不到数据集，把 `path` 改成你本机 `Banana_Ripeness/dataset` 的绝对路径即可；推理/服务/测试不依赖训练数据路径。
 
 Java（JDK 17 及以上，本机 JDK 21）：
 
@@ -89,7 +91,7 @@ Windows 下也可以直接双击 `Serve_API_Java/build+start.bat`。
 
 ## 用到的库
 
-Python 3.8、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、FastAPI；Java 21 只用 JDK 自带的 `com.sun.net.httpserver` 和 `java.net.http`。
+Python 3.10+（本机 Python 3.14 实测；依赖清单见根目录 `requirements.txt`，台架分析单独需要 `matplotlib`）、Tkinter、YOLOv8（ultralytics）、OpenCV / PIL、ONNX Runtime、FastAPI；Java 17+（本机 JDK 21，只用 JDK 自带的 `com.sun.net.httpserver` 和 `java.net.http`）。
 
 ## 质检规则盲区：缺陷注入评估
 
@@ -206,10 +208,16 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 - [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
 - [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)、[miniprogram/README.md](miniprogram/README.md)（微信小程序）
 
+### 多折重复评估：把「4 张测试集」的单次指标变成均值±标准差（2026-12-19）
+
+`Train_Pipeline/repeat_eval.py` 把 train(96)+valid(4)+test(4) 共 104 张按类别分层重新分 5 折（每折 4 份训练、1 份留出），逐折训练 YOLOv8n 后在留出折上评估 mAP50 / mAP50-95，输出均值±标准差到 `Train_Pipeline/output/repeat_eval_report.md/json`。`--dry-run` 已实测：104 张、5 折校验通过（留出 21/21/21/21/20，每类在各折间最多差 1 张）；划分、聚合、文件夹物化 7 条单测通过（`python -m pytest tests/pytest/test_repeat_eval.py -q`）。边界：5 折训练本身需要 torch + ultralytics 环境，本轮没有在本机执行（当前可用环境里没有 torch），仓库里暂时只有 dry-run 的划分结果，没有均值±标准差的实测数字；装好依赖后 `python Train_Pipeline/repeat_eval.py --folds 5 --epochs 30` 即可产出报告。原来的 96/4/4 单次划分与 0.995 / 0.622 指标保持不变，作历史对照。
+
+另外 `tools/case_gen.py` 修了一个跨盘符问题：仓库在 C:、临时目录在 D: 时 `os.path.relpath` 会抛 ValueError，现改为 `_display_path()` 兜底为绝对路径（本机 `pytest tests/pytest` 49 条全过）。
+
 ---
 
 姜鸿鑫 · 黑龙江八一农垦大学 计算机科学与技术（2028 届）
-19845290798 · asdmdlbjn21@163.com
+GitHub: github.com/mcqtcy · asdmdlbjn21@163.com
 
 
 ## 数据链路与工程化（2026-12-16 补充）
@@ -222,7 +230,7 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 | `分析/` | 标准库 SQL 分析（主链路） | 7 组查询 + ODS/DWD/ADS 三层数仓 + 看板，零第三方依赖 |
 | `分析/pandas版/` | pandas 独立复现同一套口径 | 与 SQL **8 项逐项全等**；图表纯手写 SVG，不依赖 matplotlib |
 | `分析/流水线/` | 端到端流水线 | 采集→清洗→入库→指标→日报→核数，产出 `日报.md` / `证据.json` / `trace.jsonl` |
-| `tests/pytest/` | 42 条 pytest | 质检逻辑 20 + 盲区评估 4 + 用例生成 3 + 爬虫 9 + 流水线 6 |
+| `tests/pytest/` | 49 条 pytest | 质检逻辑 20 + 盲区评估 4 + 用例生成 3 + 爬虫 9 + 流水线 6 + 重复划分/聚合 7 |
 | `tests/api/`、`测试/postman/` | 接口自动化 15 条 + Postman 集合 9 条请求 | 对运行中的 Python 服务（8000）发真实请求：健康检查、OpenAPI 契约、正常推理、letterbox 坐标还原、415/400/422/405/404、6 并发 |
 | `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI + 质检盲区评估 |
 
@@ -237,10 +245,10 @@ python 分析/爬虫/demo_site.py         # 起本机测试站（含 robots.txt�
 python 分析/爬虫/crawler.py --base http://127.0.0.1:8000 --pages 5
 ```
 
-pandas 版（装在独立 venv，不污染主解释器，主链路仍是标准库）：
+pandas 版（需要 pandas；可装在独立 venv，主链路仍是标准库）：
 
 ```bash
-D:\venvs\data\Scripts\python.exe 分析/pandas版/analysis_pandas.py
+python 分析/pandas版/analysis_pandas.py
 ```
 
 ### 日报里为什么每个数字都有出处

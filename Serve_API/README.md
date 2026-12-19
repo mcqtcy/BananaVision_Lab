@@ -25,10 +25,10 @@ python main.py
 另开一个命令行运行客户端验证：
 
 ```bat
-python test_client.py
+python manual_client.py
 ```
 
-> `test_client.py` 中如设置了 `PYTHONPATH`，指向的是部署机上的依赖目录；在普通环境下删掉该行、用 `pip install` 安装依赖即可。
+> 如服务不在默认地址，可用环境变量 `API_BASE` 覆盖，例如 `set API_BASE=http://127.0.0.1:9000`。脚本只依赖 Python 标准库，无需额外安装 `requests`。
 
 ## 返回示例
 

@@ -12,7 +12,7 @@ set "PY=%BANANA_PY%"
 if not defined PY (
     where python >nul 2>nul
     if not errorlevel 1 (
-        python -c "import fastapi,numpy,PIL" >nul 2>nul
+        python -c "import fastapi,uvicorn,numpy,PIL,onnxruntime" >nul 2>nul
         if not errorlevel 1 set "PY=python"
     )
 )
@@ -20,14 +20,14 @@ if not defined PY (
     for /d %%D in ("%USERPROFILE%\.conda\envs\*" "%LOCALAPPDATA%\miniconda3\envs\*" "%LOCALAPPDATA%\anaconda3\envs\*") do (
         if not defined PY (
             if exist "%%D\python.exe" (
-                "%%D\python.exe" -c "import fastapi,numpy,PIL" >nul 2>nul
+                "%%D\python.exe" -c "import fastapi,uvicorn,numpy,PIL,onnxruntime" >nul 2>nul
                 if not errorlevel 1 set "PY=%%D\python.exe"
             )
         )
     )
 )
 if not defined PY (
-    echo No Python with fastapi/numpy/PIL found.
+    echo No Python with fastapi/uvicorn/numpy/PIL/onnxruntime found.
     echo Set BANANA_PY=path\to\python.exe and BANANA_PYLIBS=folder\with\libs
     pause
     exit /b 1

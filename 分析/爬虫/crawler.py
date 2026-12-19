@@ -31,7 +31,7 @@ import urllib.robotparser
 import urllib.request
 from html.parser import HTMLParser
 
-USER_AGENT = "JiangHX-CourseCrawler/1.0 (+contact: 19845290798)"
+USER_AGENT = "JiangHX-CourseCrawler/1.0 (+contact: github.com/mcqtcy)"
 TIMEOUT = 8
 RETRY = 3
 DELAY = 0.6          # 基础请求间隔，秒

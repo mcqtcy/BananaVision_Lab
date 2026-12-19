@@ -7,8 +7,8 @@
 - 换一套实现就可能悄悄改掉口径。这里用 pandas 独立实现同一组查询，
   再和 SQL 结果逐项比对，两个实现数字全等 → 证明口径是可复现的，不是写死的。
 
-跑法（pandas 装在独立 venv，不污染主解释器）：
-    D:\\venvs\\data\\Scripts\\python.exe 分析/pandas版/analysis_pandas.py
+跑法（需要 pandas；可装在独立 venv，不污染主解释器）：
+    python 分析/pandas版/analysis_pandas.py
 
 产出：
     分析/pandas版/分析报告_pandas.md   两套实现的逐项比对 + 结论

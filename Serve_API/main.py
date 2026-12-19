@@ -2,7 +2,7 @@
 r"""香蕉成熟度检测 · FastAPI 推理服务
 启动：
     启动.bat
-    或: set PYTHONPATH=D:\Pythonproject\_pylibs && python main.py
+    或: python main.py（依赖装在当前 Python 环境即可）
 接口：
     GET  /health    健康检查（含模型信息）
     GET  /model.onnx 端侧 ONNX 模型下载（小程序首次打开缓存到本机）
@@ -14,8 +14,8 @@ import os
 import sys
 import time
 
-_EXTLIB = r'D:\Pythonproject\_pylibs'
-if os.path.isdir(_EXTLIB) and _EXTLIB not in sys.path:
+_EXTLIB = os.environ.get('BANANA_EXTLIB', '')
+if _EXTLIB and os.path.isdir(_EXTLIB) and _EXTLIB not in sys.path:
     sys.path.insert(0, _EXTLIB)
 
 import numpy as np
