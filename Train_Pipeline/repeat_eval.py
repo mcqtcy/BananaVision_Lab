@@ -131,20 +131,24 @@ def materialize_fold(dataset_dir, fold_dir, train_names, test_names, class_names
     return fold_dir / "data.yaml"
 
 
-def train_one_fold(model_path, data_yaml, args):
+def train_one_fold(model_path, data_yaml, args, fold_no=1):
     """训练一折并返回留出集指标；torch/ultralytics 只在这里导入。"""
     from ultralytics import YOLO
     model = YOLO(str(model_path))
     model.train(data=str(data_yaml), epochs=args.epochs, imgsz=args.imgsz, batch=args.batch,
                 device=args.device, seed=args.seed, verbose=False,
-                project=str(OUT_DIR), name="fold_train", exist_ok=True)
-    best = OUT_DIR / "fold_train" / "weights" / "best.pt"
+                project=str(OUT_DIR), name="fold%d_train" % fold_no, exist_ok=True)
+    best = OUT_DIR / ("fold%d_train" % fold_no) / "weights" / "best.pt"
     if not best.exists():
         best = Path(model.trainer.save_dir) / "weights" / "best.pt"
     val = YOLO(str(best)).val(data=str(data_yaml), split="val", imgsz=args.imgsz,
                              batch=args.batch, device=args.device, verbose=False,
-                             project=str(OUT_DIR), name="fold_val", exist_ok=True)
-    return {"map50": float(val.box.map50), "map5095": float(val.box.map), "best_weights": str(best)}
+                             project=str(OUT_DIR), name="fold%d_val" % fold_no, exist_ok=True)
+    try:
+        best_rel = Path(best).resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        best_rel = str(best)
+    return {"map50": float(val.box.map50), "map5095": float(val.box.map), "best_weights": best_rel}
 
 
 def build_report(folds, results, header):
@@ -176,6 +180,7 @@ def main():
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--model", default=str(DEFAULT_MODEL))
     ap.add_argument("--dry-run", action="store_true", help="只生成并打印折划分，不训练")
+    ap.add_argument("--resume", action="store_true", help="已有 foldN_result.json 的折跳过训练，只补缺的折")
     args = ap.parse_args()
 
     samples = list_samples(DATASET)
@@ -198,11 +203,26 @@ def main():
     results, kept_folds = [], []
     for f in folds:
         fold_dir = OUT_DIR / ("split_fold%d" % f["fold"])
+        result_file = OUT_DIR / ("fold%d_result.json" % f["fold"])
+        if args.resume and result_file.exists():
+            r = json.loads(result_file.read_text(encoding="utf-8"))
+            if r.get("epochs") == args.epochs and r.get("seed") == args.seed:
+                print("fold %d 已有结果（resume 跳过训练）：mAP50 %.4f  mAP50-95 %.4f" % (
+                    f["fold"], r["map50"], r["map5095"]))
+                results.append(r)
+                kept_folds.append(f)
+                continue
         if fold_dir.exists():
             shutil.rmtree(fold_dir)
+        tr_dir = OUT_DIR / ("fold%d_train" % f["fold"])
+        if tr_dir.exists():
+            shutil.rmtree(tr_dir)
         data_yaml = materialize_fold(DATASET, fold_dir, f["train"], f["test"])
         print("开始训练 fold %d/%d（train %d / val %d）..." % (f["fold"], args.folds, len(f["train"]), len(f["test"])))
-        r = train_one_fold(args.model, data_yaml, args)
+        r = train_one_fold(args.model, data_yaml, args, fold_no=f["fold"])
+        r.update({"epochs": args.epochs, "seed": args.seed, "batch": args.batch,
+                  "imgsz": args.imgsz, "fold": f["fold"], "val_size": len(f["test"])})
+        result_file.write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
         results.append(r)
         kept_folds.append(f)
         print("  fold %d：mAP50 %.4f  mAP50-95 %.4f" % (f["fold"], r["map50"], r["map5095"]))

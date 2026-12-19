@@ -27,3 +27,6 @@ logs/
 
 # 微信开发者工具的个人本地配置
 miniprogram/project.private.config.json
+
+# 5 折重复评估的逐折产物（权重/曲线/图片缓存，体积大）；只提交 output/repeat_eval_report.md 与 .json
+Train_Pipeline/output/repeat_eval/

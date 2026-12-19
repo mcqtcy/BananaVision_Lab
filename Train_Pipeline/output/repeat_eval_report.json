@@ -1,0 +1,86 @@
+{
+ "header": {
+  "folds": 5,
+  "epochs": 30,
+  "batch": 4,
+  "imgsz": 640,
+  "seed": 0,
+  "device": "cpu",
+  "model": "yolov8n.pt",
+  "samples": 104,
+  "dataset": "Banana_Ripeness/dataset"
+ },
+ "summary": {
+  "map50": {
+   "n": 5,
+   "mean": 1.0,
+   "std": 0.0,
+   "min": 1.0,
+   "max": 1.0
+  },
+  "map5095": {
+   "n": 5,
+   "mean": 0.8386,
+   "std": 0.0324,
+   "min": 0.7893,
+   "max": 0.885
+  },
+  "per_fold": [
+   {
+    "map50": 1.0,
+    "map5095": 0.8235148514851485,
+    "best_weights": "Train_Pipeline/output/repeat_eval/fold1_train/weights/best.pt",
+    "epochs": 30,
+    "seed": 0,
+    "batch": 4,
+    "imgsz": 640,
+    "fold": 1,
+    "val_size": 21
+   },
+   {
+    "map50": 1.0,
+    "map5095": 0.859059405940594,
+    "best_weights": "Train_Pipeline/output/repeat_eval/fold2_train/weights/best.pt",
+    "epochs": 30,
+    "seed": 0,
+    "batch": 4,
+    "imgsz": 640,
+    "fold": 2,
+    "val_size": 21
+   },
+   {
+    "map50": 1.0,
+    "map5095": 0.8849705169285127,
+    "best_weights": "Train_Pipeline/output/repeat_eval/fold3_train/weights/best.pt",
+    "epochs": 30,
+    "seed": 0,
+    "batch": 4,
+    "imgsz": 640,
+    "fold": 3,
+    "val_size": 21
+   },
+   {
+    "map50": 1.0,
+    "map5095": 0.7892599009900991,
+    "best_weights": "Train_Pipeline/output/repeat_eval/fold4_train/weights/best.pt",
+    "epochs": 30,
+    "seed": 0,
+    "batch": 4,
+    "imgsz": 640,
+    "fold": 4,
+    "val_size": 21
+   },
+   {
+    "map50": 1.0,
+    "map5095": 0.8361757425742574,
+    "best_weights": "Train_Pipeline/output/repeat_eval/fold5_train/weights/best.pt",
+    "epochs": 30,
+    "seed": 0,
+    "batch": 4,
+    "imgsz": 640,
+    "fold": 5,
+    "val_size": 20
+   }
+  ]
+ }
+}
