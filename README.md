@@ -208,9 +208,23 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 - [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
 - [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)、[miniprogram/README.md](miniprogram/README.md)（微信小程序）
 
-### 多折重复评估：把「4 张测试集」的单次指标变成均值±标准差（2026-12-19）
+### 多折重复评估：把「4 张测试集」的单次指标变成均值±标准差（2026-12-19 实测）
 
-`Train_Pipeline/repeat_eval.py` 把 train(96)+valid(4)+test(4) 共 104 张按类别分层重新分 5 折（每折 4 份训练、1 份留出），逐折训练 YOLOv8n 后在留出折上评估 mAP50 / mAP50-95，输出均值±标准差到 `Train_Pipeline/output/repeat_eval_report.md/json`。`--dry-run` 已实测：104 张、5 折校验通过（留出 21/21/21/21/20，每类在各折间最多差 1 张）；划分、聚合、文件夹物化 7 条单测通过（`python -m pytest tests/pytest/test_repeat_eval.py -q`）。边界：5 折训练本身需要 torch + ultralytics 环境，本轮没有在本机执行（当前可用环境里没有 torch），仓库里暂时只有 dry-run 的划分结果，没有均值±标准差的实测数字；装好依赖后 `python Train_Pipeline/repeat_eval.py --folds 5 --epochs 30` 即可产出报告。原来的 96/4/4 单次划分与 0.995 / 0.622 指标保持不变，作历史对照。
+`Train_Pipeline/repeat_eval.py` 把 train(96)+valid(4)+test(4) 共 104 张按类别分层重新分 5 折（每折 4 份训练、1 份留出），逐折训练 YOLOv8n（30 轮、batch 4、imgsz 640、seed 0、CPU）后在留出折上评估 mAP50 / mAP50-95，输出到 `Train_Pipeline/output/repeat_eval_report.md/json`。2026-12-19 晚在 D 盘独立 venv（torch 2.16.0+cpu、torchvision 0.29.2+cpu、ultralytics 8.4.249）真跑完 5 折，全程约 70 分钟：
+
+| 折 | 留出张数 | mAP50 | mAP50-95 |
+|---|---|---|---|
+| fold 1 | 21 | 1.0000 | 0.8235 |
+| fold 2 | 21 | 1.0000 | 0.8591 |
+| fold 3 | 21 | 1.0000 | 0.8850 |
+| fold 4 | 21 | 1.0000 | 0.7893 |
+| fold 5 | 20 | 1.0000 | 0.8362 |
+
+- **mAP50：1.0000 ± 0.0000**（5 折全为 1.0，104 张小样本上四类都分开了）
+- **mAP50-95：0.8386 ± 0.0324**（min 0.7893 fold4，max 0.8850 fold3，n=5）
+- 单次 96/4/4 划分的验证集 4 张 0.995、测试集 4 张 0.622 保留作历史对照：4 张留出集换一批样本指标能差一大截，这也是要做 5 折看均值±标准差的原因。
+- 复现：`python Train_Pipeline/repeat_eval.py --folds 5 --epochs 30 --batch 4 --imgsz 640 --device cpu --seed 0`；脚本支持 `--resume`（每折结果写 `output/repeat_eval/foldN_result.json`，已有结果的折跳过、只补缺的折），逐折产物（权重、曲线、缓存）不入库（见 `.gitignore`），报告 `repeat_eval_report.md/json` 入库。划分、聚合、文件夹物化 7 条单测通过（`python -m pytest tests/pytest/test_repeat_eval.py -q`）。
+- 边界：只在这一份 104 张数据集、单一 seed、CPU 30 轮下得到；每张图只被留出一次，换 seed 的训练随机性、更多轮数的方差没有测，也不能代表更大数据集。
 
 另外 `tools/case_gen.py` 修了一个跨盘符问题：仓库在 C:、临时目录在 D: 时 `os.path.relpath` 会抛 ValueError，现改为 `_display_path()` 兜底为绝对路径（本机 `pytest tests/pytest` 49 条全过）。
 
