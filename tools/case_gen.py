@@ -27,6 +27,14 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+
+
+def _display_path(path):
+    """报告里展示的路径：优先相对仓库根；Windows 跨盘符（仓库 C:、临时目录 D:）退化为绝对路径。"""
+    try:
+        return os.path.relpath(path, ROOT).replace("\\", "/")
+    except ValueError:
+        return str(path).replace("\\", "/")
 # 契约里列出的 8 个错误码，用来算「生成用例覆盖了几个」
 KNOWN_CODES = ("400", "404", "405", "413", "500", "502", "503", "504")
 CATS = ("正常", "边界", "异常")
@@ -327,7 +335,7 @@ def main():
     raw = extract_json_array(content)
     res = evaluate(raw, existing_rows)
     meta = {"model": cfg["model"], "time": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "num": args.num, "contract": os.path.relpath(args.contract, ROOT).replace("\\", "/"),
+            "num": args.num, "contract": _display_path(args.contract),
             "existing_n": len(existing), "elapsed_s": sec}
 
     with open(args.out, "w", encoding="utf-8") as f:

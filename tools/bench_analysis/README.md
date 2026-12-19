@@ -5,6 +5,7 @@
 ## 快速开始
 
 ```bash
+pip install matplotlib pytest        # 首次运行先装依赖（或 pip install -r requirements.txt）
 cd tools/bench_analysis
 # 合成 60 s 工况（seed 固定，注入 4 类异常）→ 报告 + 四联图 + JSON
 python bench_analysis.py --simulate \
