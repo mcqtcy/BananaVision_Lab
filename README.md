@@ -40,6 +40,7 @@
 | `tools/qc_blindspot.py` | 质检盲区评估：对干净图逐类注入 9 种标注缺陷，统计每条规则的检出率与漏检边界 | Python |
 | `tools/case_gen.py` | 大模型按接口契约生成测试用例：JSON 抽取/字段校验/去重/错误码覆盖/与人工用例状态码冲突比对 | Python |
 | `tools/split_audit.py` | 数据集划分审计，纯标准库，查图/标对应、跨子集 md5 查重、类别分布、框数 | Python |
+| `tools/bench_analysis/` | 台架遥测数据分析与可视化：4 条阈值规则（超温/过流/跟踪超差/过载）+ 完整性检查 + matplotlib 四联图 + Markdown/JSON 报告；合成工况实测 4 类注入异常全部命中，自测 11 条 | Python |
 
 ## 两个推理服务是什么关系
 
