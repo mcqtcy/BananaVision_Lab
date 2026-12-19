@@ -1,0 +1,66 @@
+{
+  "source": "合成台架工况（seed=20261219，含 4 类注入异常）",
+  "integrity": {
+    "ok": true,
+    "issues": []
+  },
+  "metrics": {
+    "samples": 3001,
+    "duration_s": 60.0,
+    "rate_hz": 50.0,
+    "peak_rpm_cmd": 6000.0,
+    "peak_rpm": 6042.6,
+    "steady_tracking_err_max_pct": 12.95,
+    "steady_samples": 2200,
+    "peak_torque_nm": 7.03,
+    "peak_current_a": 15.307,
+    "peak_temp_c": 90.25,
+    "temp_start_c": 30.0
+  },
+  "rules": [
+    {
+      "id": "R1",
+      "name": "超温",
+      "criterion": "temp_c > 85 °C",
+      "unit": "°C",
+      "hits": 151,
+      "first_time": 27.0,
+      "last_time": 30.0,
+      "peak": 90.25,
+      "passed": false
+    },
+    {
+      "id": "R2",
+      "name": "过流",
+      "criterion": "current_a > 12 A",
+      "unit": "A",
+      "hits": 41,
+      "first_time": 39.6,
+      "last_time": 40.4,
+      "peak": 15.307,
+      "passed": false
+    },
+    {
+      "id": "R3",
+      "name": "转速跟踪超差",
+      "criterion": "稳态且 rpm_cmd >= 500 rpm 时 |rpm-rpm_cmd|/rpm_cmd > 5%",
+      "unit": "%",
+      "hits": 151,
+      "first_time": 52.0,
+      "last_time": 55.0,
+      "peak": 12.948,
+      "passed": false
+    },
+    {
+      "id": "R4",
+      "name": "转矩过载",
+      "criterion": "|torque_nm| > 6 N·m",
+      "unit": "N·m",
+      "hits": 26,
+      "first_time": 43.0,
+      "last_time": 43.5,
+      "peak": 7.03,
+      "passed": false
+    }
+  ]
+}
