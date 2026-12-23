@@ -41,7 +41,7 @@ REPORT_PATH = HERE / "日报.md"
 EVIDENCE_PATH = HERE / "证据.json"
 TRACE_PATH = HERE / "trace.jsonl"
 
-MAX_AREA = 0.92          # 与质检 CLI 一致的阈值口径
+MAX_AREA = 0.95          # 与质检 CLI 一致的阈值口径（0.92 仅剩 2 张贴边特写，人工复核后定 0.95）
 MIN_SIDE = 0.01
 IOU_THR = 0.85
 NUM_CLASSES = 4
@@ -204,7 +204,7 @@ def stage_metrics(con):
     evidence["横向居中框数"] = str(cx)
     evidence["纵向居中框数"] = str(cy)
     evidence["构图统计框数"] = str(total)
-    evidence["超大框框数"] = str(len(raw["面积超过 0.92 的图片清单（质检问题图）"]["rows"]))
+    evidence["超大框框数"] = str(len(raw["面积超过 0.95 的图片清单（质检问题图）"]["rows"]))
     return evidence, raw
 
 
@@ -256,13 +256,13 @@ def stage_report(evidence, raw, issues, bad_images, crawl_rows):
     L.append("| 平均中心 y | %s |" % evidence["平均中心 y"])
     L.append("| 横向居中框数 | %s |" % evidence["横向居中框数"])
     L.append("| 纵向居中框数 | %s |" % evidence["纵向居中框数"])
-    L.append("| area 超过 0.92 的框数 | %s |" % evidence["超大框框数"])
+    L.append("| area 超过 0.95 的框数 | %s |" % evidence["超大框框数"])
     L.append("")
     L.append("## 六、质检结论")
     L.append("")
     L.append("- 问题条数 %s 条，涉及 %s 张图；分类明细见 `证据.json` 与质检报告。" % (len(issues), bad_images))
-    L.append("- 阈值从 0.80 校准到 0.92：命中从 %s 张降到 %s 张。" % (
-        evidence["阈值 0.8 命中"], evidence["阈值 0.92 命中"]))
+    L.append("- 阈值从 0.80 校准到 0.95：0.92 时仅剩 2 张贴边特写（香蕉实际占框 0.942），人工复核保留，0.95 下命中降到 %s 张。" % (
+        evidence["阈值 0.95 命中"]))
     L.append("- 类别与尺度耦合：unripe 平均面积 %s，rotten 平均面积 %s，模型可能用大小当捷径。" % (
         evidence["unripe 平均面积"], evidence["rotten 平均面积"]))
     L.append("- 爬虫库不在场时并入行为零；先跑 `分析/爬虫/crawler.py` 再跑本流水线，采集行就会并进日报。")
@@ -276,7 +276,7 @@ def stage_verify(report_text, evidence):
 
     比对按**数值**而不是字符串：日报写 0.80、证据记 0.8 是同一个数，不该判失败；
     但 0.8 冒充 0.85 这种真错位必须拦下来。证据的键名也计入白名单
-    （阈值 0.8 / 0.85 / 0.9 / 0.92 这些标签本身就是口径的一部分）。
+    （阈值 0.8 / 0.85 / 0.9 / 0.92 / 0.95 这些标签本身就是口径的一部分）。
     """
     allowed = set()
     for key, value in evidence.items():

@@ -153,5 +153,9 @@ REAL = PROJECT / "Banana_Ripeness" / "dataset"
 def test_audit_real_dataset_baseline():
     r = la.audit(str(REAL), 0.01, 0.92, 0.85, num_classes=4)
     assert r["total"]["img"] == 923
-    assert r["total"]["bad_img"] == 8           # 0.92 阈值下 8 张超大框
+    # 0.92 阈值下只剩 2 张贴边特写（香蕉确实占 94.2%，人工复核保留）
+    assert r["total"]["bad_img"] == 2
     assert r["total"]["box"] == r["total"]["img"]  # 每图一框
+    # 采用 0.95 作为交接阈值：整图框已收紧，贴边特写不再误报，通过率 100%
+    r95 = la.audit(str(REAL), 0.01, 0.95, 0.85, num_classes=4)
+    assert r95["total"]["bad_img"] == 0

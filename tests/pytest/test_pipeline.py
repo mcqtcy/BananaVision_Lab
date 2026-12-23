@@ -56,11 +56,12 @@ def test_evidence_matches_known_numbers():
     ev = _evidence()
     assert ev["图片数"] == "923"
     assert ev["框数"] == "923"
-    assert ev["阈值 0.8 命中"] == "28"
-    assert ev["阈值 0.92 命中"] == "8"
-    assert ev["unripe 平均面积"] == "0.346"
+    assert ev["阈值 0.8 命中"] == "22"
+    assert ev["阈值 0.92 命中"] == "2"
+    assert ev["阈值 0.95 命中"] == "0"
+    assert ev["unripe 平均面积"] == "0.345"
     assert ev["rotten 平均面积"] == "0.671"
-    assert ev["质检问题图数"] == "8"
+    assert ev["质检问题图数"] == "0"
 
 
 def test_pipeline_is_idempotent():

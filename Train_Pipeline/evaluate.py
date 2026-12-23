@@ -16,7 +16,8 @@ from pathlib import Path
 from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).resolve().parent
-DATA_YAML = BASE_DIR.parent / 'Banana_Ripeness' / 'data.yaml'
+_DATA_LOCAL = BASE_DIR.parent / 'Banana_Ripeness' / 'data_local.yaml'
+DATA_YAML = _DATA_LOCAL if _DATA_LOCAL.is_file() else BASE_DIR.parent / 'Banana_Ripeness' / 'data.yaml'
 DEFAULT_WEIGHTS = BASE_DIR.parent / 'Banana_Ripeness' / 'runs' / 'banana' / 'weights' / 'best.pt'
 
 

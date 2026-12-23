@@ -28,7 +28,7 @@ if __name__ == "__main__":
     model = YOLO(str(WEIGHTS))
     model.train(
         data=str(data_yaml),
-        epochs=15,
+        epochs=10,
         imgsz=416,
         batch=16,
         device="cpu",

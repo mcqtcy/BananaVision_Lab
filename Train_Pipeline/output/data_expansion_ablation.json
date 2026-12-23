@@ -1,0 +1,37 @@
+{
+  "subset": "test / mendeley_bananaImageBD only",
+  "old_104": {
+    "images": 77,
+    "per_class_AP50": {
+      "unripe": 0.0826,
+      "ripe": 0.0002,
+      "overripe": 0.0081
+    },
+    "per_class_AP50_95": {
+      "unripe": 0.0105,
+      "ripe": 0.0,
+      "overripe": 0.0024
+    },
+    "mAP50": 0.0303,
+    "mAP50_95": 0.0043
+  },
+  "new_923": {
+    "images": 77,
+    "per_class_AP50": {
+      "unripe": 0.9199,
+      "ripe": 0.9868,
+      "overripe": 0.9488
+    },
+    "per_class_AP50_95": {
+      "unripe": 0.8638,
+      "ripe": 0.9274,
+      "overripe": 0.8779
+    },
+    "mAP50": 0.9518,
+    "mAP50_95": 0.8897
+  },
+  "delta": {
+    "mAP50": 0.9215,
+    "mAP50_95": 0.8854
+  }
+}

@@ -1,0 +1,2605 @@
+{
+  "summary": {
+    "input_size": 416,
+    "model_version": "b5c04e9025af",
+    "test_images": 93,
+    "both_detected": 92,
+    "torch_only": 0,
+    "onnx_only": 0,
+    "class_agree": 93,
+    "class_agree_rate": 1.0,
+    "mean_box_iou": 0.9991,
+    "median_box_iou": 0.9996,
+    "iou_ge_0_9_rate": 1.0,
+    "mean_conf_diff": 0.001,
+    "max_conf_diff": 0.0065
+  },
+  "rows": [
+    {
+      "image": "pub_green_020.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9828,
+        "bbox": [
+          8.9,
+          86.4,
+          233.2,
+          203.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9828,
+        "bbox": [
+          8.8,
+          86.4,
+          233.2,
+          203.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_036.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.7861,
+        "bbox": [
+          75.9,
+          37.2,
+          136.6,
+          248.2
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.7839,
+        "bbox": [
+          75.9,
+          37.2,
+          136.6,
+          248.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0022,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_043.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.847,
+        "bbox": [
+          75.9,
+          37.5,
+          137.1,
+          244.1
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8471,
+        "bbox": [
+          75.9,
+          37.5,
+          137.1,
+          244.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_063.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8834,
+        "bbox": [
+          78.5,
+          27.2,
+          153.6,
+          209.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.881,
+        "bbox": [
+          78.5,
+          27.2,
+          153.7,
+          209.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9985,
+      "conf_diff": 0.0024,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_064.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9464,
+        "bbox": [
+          75.3,
+          39.0,
+          212.4,
+          242.8
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9458,
+        "bbox": [
+          75.3,
+          39.0,
+          212.4,
+          242.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0006,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_068.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8721,
+        "bbox": [
+          84.1,
+          10.5,
+          146.2,
+          235.4
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8713,
+        "bbox": [
+          84.1,
+          10.4,
+          146.2,
+          235.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0009,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_071.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9653,
+        "bbox": [
+          6.5,
+          65.6,
+          256.0,
+          176.7
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9654,
+        "bbox": [
+          6.5,
+          65.5,
+          256.0,
+          176.7
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9986,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_105.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8013,
+        "bbox": [
+          126.8,
+          0.7,
+          246.7,
+          255.1
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.7971,
+        "bbox": [
+          126.0,
+          0.7,
+          246.7,
+          255.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9934,
+      "conf_diff": 0.0042,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_118.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9403,
+        "bbox": [
+          80.6,
+          29.1,
+          200.5,
+          238.2
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9408,
+        "bbox": [
+          80.6,
+          29.0,
+          200.5,
+          238.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0006,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_124.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9303,
+        "bbox": [
+          70.0,
+          24.8,
+          153.0,
+          256.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9303,
+        "bbox": [
+          70.0,
+          24.7,
+          153.0,
+          256.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_128.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9487,
+        "bbox": [
+          87.0,
+          19.5,
+          163.9,
+          251.5
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9487,
+        "bbox": [
+          87.0,
+          19.6,
+          163.9,
+          251.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_139.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9651,
+        "bbox": [
+          20.2,
+          91.5,
+          224.3,
+          199.3
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9651,
+        "bbox": [
+          20.2,
+          91.5,
+          224.2,
+          199.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_144.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9933,
+        "bbox": [
+          34.7,
+          51.4,
+          226.3,
+          184.9
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9933,
+        "bbox": [
+          34.7,
+          51.5,
+          226.3,
+          184.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_148.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9675,
+        "bbox": [
+          55.1,
+          13.2,
+          147.8,
+          242.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9671,
+        "bbox": [
+          55.1,
+          13.2,
+          147.8,
+          242.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0004,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_150.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9804,
+        "bbox": [
+          9.0,
+          61.7,
+          221.7,
+          196.7
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9805,
+        "bbox": [
+          9.0,
+          61.7,
+          221.8,
+          196.7
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_152.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8793,
+        "bbox": [
+          27.1,
+          100.6,
+          227.3,
+          181.8
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8788,
+        "bbox": [
+          27.1,
+          100.6,
+          227.3,
+          181.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0005,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_155.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9727,
+        "bbox": [
+          49.0,
+          81.7,
+          238.4,
+          175.6
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9728,
+        "bbox": [
+          49.0,
+          81.7,
+          238.4,
+          175.7
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_162.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9544,
+        "bbox": [
+          15.4,
+          63.8,
+          233.3,
+          198.2
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9537,
+        "bbox": [
+          15.4,
+          63.8,
+          233.3,
+          198.2
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9999,
+      "conf_diff": 0.0007,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_183.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9754,
+        "bbox": [
+          18.0,
+          92.1,
+          220.8,
+          212.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9754,
+        "bbox": [
+          18.0,
+          92.1,
+          220.8,
+          211.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9993,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_186.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8699,
+        "bbox": [
+          83.0,
+          17.7,
+          175.7,
+          256.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8718,
+        "bbox": [
+          81.8,
+          17.7,
+          175.7,
+          256.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.987,
+      "conf_diff": 0.0019,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_187.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9524,
+        "bbox": [
+          86.3,
+          0.8,
+          170.8,
+          247.1
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9526,
+        "bbox": [
+          86.3,
+          0.8,
+          170.8,
+          247.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_192.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9614,
+        "bbox": [
+          9.6,
+          85.2,
+          228.4,
+          202.5
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9607,
+        "bbox": [
+          9.5,
+          85.2,
+          228.4,
+          202.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9992,
+      "conf_diff": 0.0007,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_193.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.7731,
+        "bbox": [
+          80.8,
+          4.8,
+          154.6,
+          252.6
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.7719,
+        "bbox": [
+          80.8,
+          4.8,
+          154.6,
+          252.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0012,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_green_208.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9886,
+        "bbox": [
+          32.9,
+          76.5,
+          225.5,
+          203.1
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9887,
+        "bbox": [
+          33.0,
+          76.5,
+          225.5,
+          203.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_011.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.7521,
+        "bbox": [
+          88.1,
+          57.6,
+          158.3,
+          193.0
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.7522,
+        "bbox": [
+          88.1,
+          57.6,
+          158.3,
+          193.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_013.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8838,
+        "bbox": [
+          95.3,
+          63.6,
+          143.6,
+          178.0
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8828,
+        "bbox": [
+          95.3,
+          63.6,
+          143.6,
+          178.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9991,
+      "conf_diff": 0.001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_028.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9175,
+        "bbox": [
+          92.5,
+          75.5,
+          150.1,
+          206.6
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9171,
+        "bbox": [
+          92.5,
+          75.5,
+          150.1,
+          206.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0004,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_045.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8942,
+        "bbox": [
+          98.8,
+          53.6,
+          181.1,
+          220.0
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.894,
+        "bbox": [
+          98.8,
+          53.6,
+          181.1,
+          220.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9999,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_083.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9083,
+        "bbox": [
+          52.3,
+          91.2,
+          238.8,
+          161.4
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9069,
+        "bbox": [
+          52.3,
+          91.2,
+          238.8,
+          161.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0014,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_103.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8404,
+        "bbox": [
+          68.7,
+          79.5,
+          213.4,
+          182.5
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8352,
+        "bbox": [
+          68.7,
+          79.5,
+          213.4,
+          182.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9988,
+      "conf_diff": 0.0052,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_110.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.7836,
+        "bbox": [
+          27.0,
+          20.3,
+          185.2,
+          240.3
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.7825,
+        "bbox": [
+          27.0,
+          20.2,
+          185.2,
+          240.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0011,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_125.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8765,
+        "bbox": [
+          79.7,
+          68.4,
+          128.1,
+          184.6
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8758,
+        "bbox": [
+          79.7,
+          68.4,
+          128.1,
+          184.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0007,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_127.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9156,
+        "bbox": [
+          90.2,
+          67.6,
+          160.2,
+          209.9
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9152,
+        "bbox": [
+          90.1,
+          67.6,
+          160.2,
+          209.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0005,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_128.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9402,
+        "bbox": [
+          107.3,
+          64.2,
+          152.6,
+          189.1
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9399,
+        "bbox": [
+          107.3,
+          64.2,
+          152.6,
+          189.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0003,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_137.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.901,
+        "bbox": [
+          95.7,
+          72.8,
+          141.7,
+          172.5
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9005,
+        "bbox": [
+          95.6,
+          72.7,
+          141.7,
+          172.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9993,
+      "conf_diff": 0.0005,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_147.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8898,
+        "bbox": [
+          83.7,
+          54.1,
+          136.4,
+          196.0
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8898,
+        "bbox": [
+          83.7,
+          54.1,
+          136.4,
+          196.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_150.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9401,
+        "bbox": [
+          93.7,
+          54.6,
+          149.1,
+          194.8
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.94,
+        "bbox": [
+          93.7,
+          54.6,
+          149.1,
+          194.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_157.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9393,
+        "bbox": [
+          90.8,
+          60.1,
+          138.0,
+          181.5
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9394,
+        "bbox": [
+          90.8,
+          60.1,
+          138.0,
+          181.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9999,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_161.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8939,
+        "bbox": [
+          101.0,
+          69.4,
+          150.0,
+          192.7
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8937,
+        "bbox": [
+          101.0,
+          69.4,
+          150.0,
+          192.7
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_166.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8738,
+        "bbox": [
+          98.4,
+          56.4,
+          145.5,
+          216.0
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8715,
+        "bbox": [
+          98.3,
+          56.5,
+          145.5,
+          216.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9989,
+      "conf_diff": 0.0022,
+      "torch_count": 2,
+      "onnx_count": 2
+    },
+    {
+      "image": "pub_overripe_168.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.863,
+        "bbox": [
+          64.1,
+          73.2,
+          199.0,
+          150.6
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8602,
+        "bbox": [
+          64.1,
+          73.2,
+          199.1,
+          150.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9987,
+      "conf_diff": 0.0028,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_173.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8725,
+        "bbox": [
+          122.0,
+          42.3,
+          177.7,
+          223.2
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8662,
+        "bbox": [
+          122.1,
+          42.3,
+          177.7,
+          223.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.999,
+      "conf_diff": 0.0062,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_overripe_184.jpg",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8169,
+        "bbox": [
+          104.0,
+          62.7,
+          178.3,
+          196.3
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8166,
+        "bbox": [
+          104.0,
+          62.7,
+          178.3,
+          196.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9993,
+      "conf_diff": 0.0003,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_009.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9456,
+        "bbox": [
+          99.9,
+          55.1,
+          157.6,
+          212.4
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9452,
+        "bbox": [
+          99.9,
+          55.1,
+          157.6,
+          212.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0003,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_018.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9265,
+        "bbox": [
+          80.8,
+          70.9,
+          144.6,
+          205.9
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9269,
+        "bbox": [
+          80.8,
+          70.9,
+          144.6,
+          205.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0004,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_037.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9713,
+        "bbox": [
+          95.2,
+          70.6,
+          151.1,
+          220.6
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9711,
+        "bbox": [
+          95.2,
+          70.6,
+          151.1,
+          220.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9993,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_068.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9599,
+        "bbox": [
+          87.3,
+          64.4,
+          138.9,
+          157.6
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9606,
+        "bbox": [
+          87.3,
+          64.4,
+          138.9,
+          157.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9992,
+      "conf_diff": 0.0007,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_081.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9045,
+        "bbox": [
+          50.1,
+          78.3,
+          183.2,
+          169.8
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9055,
+        "bbox": [
+          50.1,
+          78.3,
+          183.2,
+          169.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_097.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9242,
+        "bbox": [
+          97.0,
+          41.0,
+          191.5,
+          230.0
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9275,
+        "bbox": [
+          97.0,
+          41.0,
+          191.4,
+          230.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0033,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_099.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9368,
+        "bbox": [
+          96.3,
+          50.3,
+          188.2,
+          222.8
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9364,
+        "bbox": [
+          96.3,
+          50.3,
+          188.1,
+          222.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0004,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_117.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9104,
+        "bbox": [
+          81.3,
+          76.8,
+          158.2,
+          184.3
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9124,
+        "bbox": [
+          81.3,
+          76.8,
+          158.2,
+          184.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0019,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_120.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9311,
+        "bbox": [
+          99.6,
+          76.6,
+          147.2,
+          163.4
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9317,
+        "bbox": [
+          99.6,
+          76.6,
+          147.2,
+          163.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9991,
+      "conf_diff": 0.0006,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_126.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9542,
+        "bbox": [
+          93.3,
+          75.5,
+          142.9,
+          153.8
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9547,
+        "bbox": [
+          93.3,
+          75.5,
+          142.9,
+          153.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0005,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_131.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9228,
+        "bbox": [
+          98.3,
+          73.6,
+          150.3,
+          153.3
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9242,
+        "bbox": [
+          98.3,
+          73.6,
+          150.3,
+          153.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0013,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_137.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9511,
+        "bbox": [
+          102.5,
+          59.2,
+          148.6,
+          163.5
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9517,
+        "bbox": [
+          102.5,
+          59.2,
+          148.6,
+          163.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9992,
+      "conf_diff": 0.0006,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_144.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9535,
+        "bbox": [
+          115.3,
+          69.1,
+          161.9,
+          159.0
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9537,
+        "bbox": [
+          115.3,
+          69.1,
+          161.9,
+          159.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_160.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9395,
+        "bbox": [
+          95.0,
+          75.9,
+          143.8,
+          158.0
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9397,
+        "bbox": [
+          95.0,
+          75.9,
+          143.8,
+          158.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_161.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9443,
+        "bbox": [
+          94.3,
+          83.6,
+          141.0,
+          179.8
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9445,
+        "bbox": [
+          94.3,
+          83.6,
+          141.0,
+          179.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0003,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_164.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9431,
+        "bbox": [
+          74.4,
+          39.7,
+          169.4,
+          207.0
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9442,
+        "bbox": [
+          74.4,
+          39.7,
+          169.5,
+          207.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0011,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_ripe_189.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9463,
+        "bbox": [
+          97.4,
+          52.2,
+          187.4,
+          223.3
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9476,
+        "bbox": [
+          97.4,
+          52.2,
+          187.3,
+          223.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9989,
+      "conf_diff": 0.0013,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_020.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.6181,
+        "bbox": [
+          86.1,
+          8.2,
+          171.0,
+          248.7
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.6116,
+        "bbox": [
+          86.1,
+          8.2,
+          171.0,
+          248.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9994,
+      "conf_diff": 0.0065,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_031.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.5892,
+        "bbox": [
+          78.2,
+          38.7,
+          162.4,
+          256.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.5926,
+        "bbox": [
+          78.2,
+          38.8,
+          162.4,
+          256.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0034,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_039.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.6274,
+        "bbox": [
+          81.4,
+          45.0,
+          173.0,
+          256.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.6331,
+        "bbox": [
+          81.5,
+          45.0,
+          173.0,
+          256.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0057,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_040.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.831,
+        "bbox": [
+          18.0,
+          63.9,
+          222.5,
+          186.2
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8289,
+        "bbox": [
+          17.9,
+          63.9,
+          222.5,
+          186.2
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0021,
+      "torch_count": 2,
+      "onnx_count": 2
+    },
+    {
+      "image": "pub_semi_066.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8114,
+        "bbox": [
+          32.8,
+          90.1,
+          219.2,
+          153.8
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.812,
+        "bbox": [
+          32.9,
+          90.1,
+          219.3,
+          153.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9971,
+      "conf_diff": 0.0007,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_073.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9018,
+        "bbox": [
+          84.5,
+          40.7,
+          160.7,
+          207.8
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9024,
+        "bbox": [
+          84.5,
+          40.7,
+          160.6,
+          207.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9993,
+      "conf_diff": 0.0005,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_083.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.7458,
+        "bbox": [
+          96.7,
+          44.3,
+          157.2,
+          201.9
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.7415,
+        "bbox": [
+          97.4,
+          44.4,
+          157.1,
+          202.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9841,
+      "conf_diff": 0.0043,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_099.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.9255,
+        "bbox": [
+          90.4,
+          62.1,
+          148.8,
+          195.4
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.9243,
+        "bbox": [
+          90.4,
+          62.1,
+          148.7,
+          195.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9973,
+      "conf_diff": 0.0011,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_111.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.7506,
+        "bbox": [
+          48.2,
+          113.5,
+          188.0,
+          184.4
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.7532,
+        "bbox": [
+          48.3,
+          113.5,
+          188.0,
+          184.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9996,
+      "conf_diff": 0.0026,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_114.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.7595,
+        "bbox": [
+          52.9,
+          116.7,
+          187.9,
+          174.5
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.7661,
+        "bbox": [
+          52.9,
+          116.6,
+          187.9,
+          174.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.999,
+      "conf_diff": 0.0065,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_119.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9294,
+        "bbox": [
+          22.7,
+          43.4,
+          222.8,
+          191.1
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.928,
+        "bbox": [
+          22.7,
+          43.4,
+          222.8,
+          191.2
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0014,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_124.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8904,
+        "bbox": [
+          19.2,
+          72.6,
+          239.0,
+          182.3
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.89,
+        "bbox": [
+          19.2,
+          72.6,
+          239.0,
+          182.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9999,
+      "conf_diff": 0.0005,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_152.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9334,
+        "bbox": [
+          21.6,
+          92.8,
+          237.6,
+          183.4
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9334,
+        "bbox": [
+          21.6,
+          92.8,
+          237.6,
+          183.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0001,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_154.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.9171,
+        "bbox": [
+          8.6,
+          100.7,
+          225.2,
+          190.8
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9169,
+        "bbox": [
+          8.6,
+          100.7,
+          225.2,
+          190.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0002,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_157.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.962,
+        "bbox": [
+          58.7,
+          0.5,
+          148.8,
+          255.9
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.9612,
+        "bbox": [
+          58.7,
+          0.5,
+          148.8,
+          255.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9998,
+      "conf_diff": 0.0008,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "pub_semi_185.jpg",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.8392,
+        "bbox": [
+          29.3,
+          70.0,
+          225.5,
+          169.0
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.839,
+        "bbox": [
+          29.2,
+          70.0,
+          225.5,
+          169.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9997,
+      "conf_diff": 0.0002,
+      "torch_count": 2,
+      "onnx_count": 2
+    },
+    {
+      "image": "pub_semi_191.jpg",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8905,
+        "bbox": [
+          40.3,
+          50.9,
+          226.7,
+          189.7
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8886,
+        "bbox": [
+          40.3,
+          50.9,
+          226.7,
+          189.7
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 0.9995,
+      "conf_diff": 0.0019,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_007_o.png",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8639,
+        "bbox": [
+          0.6,
+          20.8,
+          415.1,
+          405.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8639,
+        "bbox": [
+          0.6,
+          20.8,
+          415.1,
+          405.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_021_b.png",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8386,
+        "bbox": [
+          0.3,
+          4.3,
+          416.0,
+          310.9
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8386,
+        "bbox": [
+          0.3,
+          4.3,
+          416.0,
+          310.9
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_022_o.png",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.8221,
+        "bbox": [
+          0.0,
+          12.2,
+          413.1,
+          377.3
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.8221,
+        "bbox": [
+          0.0,
+          12.2,
+          413.1,
+          377.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_027_b.png",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.6188,
+        "bbox": [
+          138.7,
+          1.1,
+          416.0,
+          414.4
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.6188,
+        "bbox": [
+          138.7,
+          1.1,
+          416.0,
+          414.4
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_029_f.png",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.6685,
+        "bbox": [
+          0.0,
+          4.0,
+          400.6,
+          414.5
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.6685,
+        "bbox": [
+          0.0,
+          4.0,
+          400.6,
+          414.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_033_b.png",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.6916,
+        "bbox": [
+          9.2,
+          62.9,
+          387.5,
+          389.3
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.6916,
+        "bbox": [
+          9.2,
+          62.9,
+          387.5,
+          389.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_037_o.png",
+      "torch": {
+        "class": "unripe",
+        "conf": 0.2664,
+        "bbox": [
+          0.6,
+          11.5,
+          416.0,
+          325.0
+        ]
+      },
+      "onnx": {
+        "class": "unripe",
+        "conf": 0.2664,
+        "bbox": [
+          0.6,
+          11.5,
+          416.0,
+          325.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_039_b.png",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.2857,
+        "bbox": [
+          0.5,
+          17.1,
+          415.3,
+          342.8
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.2857,
+        "bbox": [
+          0.5,
+          17.1,
+          415.3,
+          342.8
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_045_b.png",
+      "torch": {
+        "class": "ripe",
+        "conf": 0.4139,
+        "bbox": [
+          139.7,
+          18.5,
+          282.1,
+          413.2
+        ]
+      },
+      "onnx": {
+        "class": "ripe",
+        "conf": 0.4139,
+        "bbox": [
+          139.7,
+          18.5,
+          282.1,
+          413.2
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 2,
+      "onnx_count": 2
+    },
+    {
+      "image": "train_049_o.png",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.9587,
+        "bbox": [
+          0.0,
+          29.4,
+          412.8,
+          407.3
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.9587,
+        "bbox": [
+          0.0,
+          29.4,
+          412.8,
+          407.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_058_o.png",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.7447,
+        "bbox": [
+          0.0,
+          45.1,
+          415.9,
+          406.6
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.7447,
+        "bbox": [
+          0.0,
+          45.1,
+          415.9,
+          406.6
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_063_b.png",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8741,
+        "bbox": [
+          11.0,
+          32.9,
+          415.2,
+          401.3
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8741,
+        "bbox": [
+          11.0,
+          32.9,
+          415.2,
+          401.3
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_067_o.png",
+      "torch": {
+        "class": "overripe",
+        "conf": 0.8949,
+        "bbox": [
+          0.0,
+          16.8,
+          415.7,
+          406.5
+        ]
+      },
+      "onnx": {
+        "class": "overripe",
+        "conf": 0.8949,
+        "bbox": [
+          0.0,
+          16.8,
+          415.7,
+          406.5
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_078_b.png",
+      "torch": null,
+      "onnx": null,
+      "class_agree": true,
+      "box_iou": 0.0,
+      "conf_diff": 0.0,
+      "torch_count": 0,
+      "onnx_count": 0
+    },
+    {
+      "image": "train_080_f.png",
+      "torch": {
+        "class": "rotten",
+        "conf": 0.7511,
+        "bbox": [
+          0.0,
+          63.7,
+          402.1,
+          416.0
+        ]
+      },
+      "onnx": {
+        "class": "rotten",
+        "conf": 0.7511,
+        "bbox": [
+          0.0,
+          63.7,
+          402.1,
+          416.0
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    },
+    {
+      "image": "train_096_b.png",
+      "torch": {
+        "class": "rotten",
+        "conf": 0.7306,
+        "bbox": [
+          2.5,
+          56.1,
+          363.4,
+          351.1
+        ]
+      },
+      "onnx": {
+        "class": "rotten",
+        "conf": 0.7306,
+        "bbox": [
+          2.5,
+          56.1,
+          363.4,
+          351.1
+        ]
+      },
+      "class_agree": true,
+      "box_iou": 1.0,
+      "conf_diff": 0.0,
+      "torch_count": 1,
+      "onnx_count": 1
+    }
+  ]
+}

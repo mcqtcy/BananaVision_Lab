@@ -4,7 +4,7 @@ label_audit.py —— 标注质检命令行工具（纯标准库，不用装任�
 
 用法：
     python label_audit.py <数据集目录>
-    python label_audit.py Banana_Ripeness/dataset --max-area 0.92
+    python label_audit.py Banana_Ripeness/dataset --max-area 0.95
     python label_audit.py <目录> --min-side 0.01 --iou 0.85 --report out.md
 
 数据集目录可以是两种结构：

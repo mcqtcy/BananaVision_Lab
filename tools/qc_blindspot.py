@@ -171,7 +171,7 @@ def build_md(res):
     L.append("## 一、总体\n")
     L.append("| 项 | 数值 |\n|---|---|")
     L.append("| 图片总数 | %d |" % res["total_images"])
-    L.append("| 基线报错图（0.92 下为超大框） | %d |" % res["baseline_bad"])
+    L.append("| 基线报错图（按当前阈值预先排除） | %d |" % res["baseline_bad"])
     L.append("| 参与注入的干净图 | %d |" % res["clean_images"])
     L.append("| 注入的缺陷类型 | %d 类（盲区 %d + 硬错误 %d） |" %
              (len(rows), len(blind), len(hard)))

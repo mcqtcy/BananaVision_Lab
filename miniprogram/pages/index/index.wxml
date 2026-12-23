@@ -61,5 +61,5 @@
     </view>
   </view>
 
-  <view class="footer">YOLOv8n · 4 类：未熟 / 成熟 / 过熟 / 腐烂 · 104 张图数据集 · 端侧 ONNX 推理</view>
+  <view class="footer">YOLOv8n · 4 类：未熟 / 成熟 / 过熟 / 腐烂 · 923 张图数据集（104 自采 + 819 公开）· 端侧 ONNX 推理</view>
 </view>

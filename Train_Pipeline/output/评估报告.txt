@@ -1,15 +1,15 @@
 ===== 香蕉成熟度检测 · 模型评估报告 =====
-权重: D:\Pythonproject\Banana_Ripeness\runs\banana\weights\best.pt
-评估集: test   置信度=0.25  IoU=0.45  用时 4.7s
+权重: Banana_Ripeness\runs\banana\weights\best.pt
+评估集: test   置信度=0.25  IoU=0.45  用时 29.1s
 
 [总体]
-  mAP50     = 0.6219
-  mAP50-95  = 0.5099
-  Precision = 0.6250
-  Recall    = 0.7500
+  mAP50     = 0.8717
+  mAP50-95  = 0.8083
+  Precision = 0.8902
+  Recall    = 0.8096
 
 [每类 AP50 / AP50-95]
-  unripe     AP50=0.4975  AP50-95=0.3483  P=0.5000  R=1.0000
-  ripe       AP50=0.9950  AP50-95=0.8955  P=1.0000  R=1.0000
-  overripe   AP50=0.9950  AP50-95=0.7960  P=1.0000  R=1.0000
-  rotten     AP50=0.0000  AP50-95=0.0000  P=0.0000  R=0.0000
+  unripe     AP50=0.9518  AP50-95=0.9275  P=0.9751  R=0.8894
+  ripe       AP50=0.9115  AP50-95=0.8414  P=0.8414  R=0.8261
+  overripe   AP50=0.8912  AP50-95=0.8311  P=0.9078  R=0.8562
+  rotten     AP50=0.7323  AP50-95=0.6330  P=0.8363  R=0.6667

@@ -1,8 +1,8 @@
 task: detect
 mode: train
-model: C:\Users\j\Desktop\实习\项目\BananaVision_Lab\Banana_Ripeness\yolov8n.pt
-data: C:\Users\j\Desktop\实习\项目\BananaVision_Lab\Banana_Ripeness\data_local.yaml
-epochs: 15
+model: Banana_Ripeness\yolov8n.pt
+data: Banana_Ripeness\data_local.yaml
+epochs: 10
 time: null
 patience: 100
 batch: 16
@@ -12,7 +12,7 @@ save_period: -1
 cache: false
 device: cpu
 workers: 0
-project: C:\Users\j\Desktop\实习\项目\BananaVision_Lab\Banana_Ripeness\runs
+project: Banana_Ripeness\runs
 name: banana
 exist_ok: true
 pretrained: true
@@ -103,4 +103,4 @@ erasing: 0.4
 crop_fraction: 1.0
 cfg: null
 tracker: botsort.yaml
-save_dir: C:\Users\j\Desktop\实习\项目\BananaVision_Lab\Banana_Ripeness\runs\banana
+save_dir: Banana_Ripeness\runs\banana

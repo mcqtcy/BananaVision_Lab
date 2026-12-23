@@ -77,7 +77,8 @@ QUERIES = [
         FROM (SELECT area, 0.80 AS thr FROM boxes
               UNION ALL SELECT area, 0.85 FROM boxes
               UNION ALL SELECT area, 0.90 FROM boxes
-              UNION ALL SELECT area, 0.92 FROM boxes)
+              UNION ALL SELECT area, 0.92 FROM boxes
+              UNION ALL SELECT area, 0.95 FROM boxes)
         GROUP BY thr ORDER BY thr;
     """),
     ('各类框面积均值（判断类别是否混进异常框）', """
@@ -97,13 +98,13 @@ QUERIES = [
           COUNT(*) AS total
         FROM boxes;
     """),
-    ('面积超过 0.92 的图片清单（质检问题图）', """
+    ('面积超过 0.95 的图片清单（质检问题图）', """
         SELECT i.split, i.name, b.cls,
                CASE b.cls WHEN 0 THEN 'unripe' WHEN 1 THEN 'ripe'
                           WHEN 2 THEN 'overripe' ELSE 'rotten' END AS name_cn,
                ROUND(b.area,3) AS area
         FROM boxes b JOIN images i ON i.id = b.image_id
-        WHERE b.area > 0.92
+        WHERE b.area > 0.95
         ORDER BY b.area DESC;
     """),
 ]

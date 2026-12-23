@@ -1,7 +1,7 @@
 # 香蕉成熟度检测 · 微信小程序
 
 **端侧推理**：选图 / 拍照后在手机本机用微信小程序 AI 推理能力（`wx.createInferenceSession`）跑 YOLOv8n ONNX 模型。
-模型（约 12.3 MB）**不放代码包**：首次打开时下载一次到本机缓存（`wx.env.USER_DATA_PATH/banana_model.onnx`），之后直接读本地文件，**离线可用、不再连服务器**。
+模型（约 12.1 MB）**不放代码包**：首次打开时下载一次到本机缓存（`wx.env.USER_DATA_PATH/banana_model.onnx`），之后直接读本地文件，**离线可用、不再连服务器**；`utils/detector.js` 的 `MODEL_VERSION`（当前 `b5c04e9025af`，与 `Serve_API/model_meta.json` 一致）不匹配时会自动重新下载。
 
 纯原生小程序（WXML / WXSS / JS），无第三方依赖，不需要 npm 构建。
 
@@ -21,7 +21,7 @@ miniprogram/
 
 ## 模型从哪来（为什么不放包里）
 
-- 小程序官方限制：**单个分包 / 主包不能超过 2 MB**（开 `bigPackageSizeSupport` 预览上限也只放宽到 4 MB）；12.3 MB 的 ONNX 放不进分包。
+- 小程序官方限制：**单个分包 / 主包不能超过 2 MB**（开 `bigPackageSizeSupport` 预览上限也只放宽到 4 MB）；12.1 MB 的 ONNX 放不进分包。
 - 开发者工具默认 `ignoreDevUnusedFiles: true`（预览 / 真机调试过滤无依赖文件），没人静态引用的 `.onnx` 在预览包里还会被直接过滤掉，真机就报 `no such file or directory`。
 - 因此按官方推荐做法：把模型放服务器，首次打开 `wx.downloadFile` 下载到 `USER_DATA_PATH`，`wx.createInferenceSession` 只接受**本地文件系统路径**。
 
@@ -29,15 +29,15 @@ miniprogram/
 
 ### 下载顺序（`utils/detector.js`）
 
-1. 本机缓存 `banana_model.onnx` 存在（>1 MB）→ 直接 `createInferenceSession(本地路径)`，不联网；
-2. 不存在或损坏（加载失败会自动 unlink）→ 依次尝试：
+1. 本机缓存 `banana_model.onnx` 存在（>1 MB）且缓存的版本号等于 `MODEL_VERSION` → 直接 `createInferenceSession(本地路径)`，不联网；
+2. 不存在、版本过期或损坏（加载失败会自动 unlink）→ 依次尝试：
    - `{apiBase}/model.onnx`，即页面顶部「服务地址」对应的电脑局域网服务（真机默认 `http://172.22.196.37:8000`，开发者工具 `http://127.0.0.1:8000`；换 Wi-Fi/热点后改地址并保存）；
    - `https://cdn.jsdelivr.net/gh/mcqtcy/BananaVision_Lab@main/Serve_API/model.onnx`（公网兜底，开发版/预览不校验域名时可用）；
    - `https://raw.githubusercontent.com/mcqtcy/BananaVision_Lab/main/Serve_API/model.onnx`（公网兜底）。
-3. `wx.downloadFile` 成功 → `copyFile`（失败退 `saveFile`）到 `USER_DATA_PATH` → `createInferenceSession`。
+3. `wx.downloadFile` 成功 → `copyFile`（失败退 `saveFile`）到 `USER_DATA_PATH` → `createInferenceSession` → 写入版本号。
 4. 全部失败时首页显示每一步的报错（URL + errMsg），方便判断是网络、域名校验还是保存失败。
 
-下载后模型常驻用户目录，下次打开秒过；清空小程序缓存才会重新下载。
+下载后模型常驻用户目录，下次打开秒过；只有清空小程序缓存或 `MODEL_VERSION` 升级时才会重新下载。
 
 ## 导入 / 预览
 
@@ -57,12 +57,12 @@ miniprogram/
 
 ## 端侧推理流程（与后端一致）
 
-1. 前处理：letterbox 到 640×640、`#727272` 灰底、`/255` 归一化、NCHW float32。
-2. `session.run({ images: { type: 'float32', data, shape: [1,3,640,640] } })`，取 `output0 [1,8,8400]`。
+1. 前处理：letterbox 到 416×416、`#727272` 灰底、`/255` 归一化、NCHW float32。
+2. `session.run({ images: { type: 'float32', data, shape: [1,3,416,416] } })`，取 `output0 [1,8,3549]`（416/8=52、26、13 → 52²+26²+13²=3549）。
 3. 后处理：4 类置信度取最大且 ≥ 0.25，去 letterbox、裁到原图，逐类 NMS（IoU 0.45），按置信度降序。
 4. `canvas type="2d"`：按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕），下方列明细并显示推理耗时。
 
-JS 后处理已用 `images/sample.png` 的模型输出与后端接口对照：两边都是 `unripe 0.902，bbox [0, 26.1, 416, 391.7]`。
+JS 后处理已用 `images/sample.png` 的模型输出与后端接口对照：新模型（版本 `b5c04e9025af`）两边都是 `unripe 0.8877，bbox [0.0, 3.7, 416.0, 371.0]`。
 
 ## 可选：远程服务（降级模式）
 

@@ -1,4 +1,4 @@
-"""合并自采 104 张与 Mendeley BananaImageBD 公开检测集 820 张，生成四类 YOLO 数据集。
+"""合并自采 104 张与 Mendeley BananaImageBD 公开检测集 819 张，生成四类 YOLO 数据集。
 
 公开数据：Ferdaus et al. 2024, BananaImageBD, DOI 10.17632/ptfscwtnyz.2, CC BY 4.0。
 目录: Green/Semi-ripe -> unripe(0), Ripe -> ripe(1), Overripe -> overripe(2)。
@@ -67,8 +67,14 @@ def components_bbox(mask: np.ndarray, width: int, height: int):
     )
 
 
+def read_image(path: Path):
+    """读取图片，兼容 Windows 下含中文的绝对路径（cv2.imread 对非 ASCII 路径会返回 None）。"""
+    data = np.fromfile(str(path), dtype=np.uint8)
+    return cv2.imdecode(data, cv2.IMREAD_COLOR)
+
+
 def auto_bbox(image_path: Path):
-    img = cv2.imread(str(image_path))
+    img = read_image(image_path)
     if img is None:
         raise ValueError(f"无法读取图片: {image_path}")
     height, width = img.shape[:2]

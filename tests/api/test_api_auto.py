@@ -6,8 +6,8 @@
     python -m pytest tests/api -v   # 需要 requests、pillow；服务没起会整体 skip
 
 被测对象是运行中的服务，不是函数内调用：请求真实经过 FastAPI 路由、multipart 解析、
-Pydantic 校验与 JSONResponse。可答题用数据集里的 test_001.png；letterbox 用例把这张图
-贴到 1040×520 画布上，校验框坐标被换算回原图尺寸而不是停在 letterbox 输入空间。
+Pydantic 校验与 JSONResponse。测试样本同时覆盖原自采 png 与公开集 jpg；letterbox 用例
+把图贴到 1040×520 画布上，校验框坐标被换算回原图尺寸而不是停在 letterbox 输入空间。
 """
 import io
 import os
@@ -22,7 +22,9 @@ from PIL import Image
 BASE = os.environ.get("BANANA_API_BASE", "http://127.0.0.1:8000").rstrip("/")
 PROJECT = Path(__file__).resolve().parents[2]
 IMAGE_DIR = PROJECT / "Banana_Ripeness" / "dataset" / "test" / "images"
-SAMPLES = sorted(IMAGE_DIR.glob("*.png"))
+SAMPLES = sorted(p for p in IMAGE_DIR.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
+PNG_SAMPLES = [p for p in SAMPLES if p.suffix.lower() == ".png"]
+JPG_SAMPLES = [p for p in SAMPLES if p.suffix.lower() in (".jpg", ".jpeg")]
 
 CLASS_NAMES = {"0": "unripe", "1": "ripe", "2": "overripe", "3": "rotten"}
 TIMEOUT = 10
@@ -89,7 +91,39 @@ def test_health_reports_backend_and_classes():
     assert d["status"] == "ok"
     assert d["backend"] in ("onnxruntime", "ultralytics")
     assert d["model"]
+    assert isinstance(d["model_version"], str) and len(d["model_version"]) >= 8
+    assert d["input_size"] in (416, 640)
     assert d["classes"] == CLASS_NAMES          # JSON 把 int 键序列化成了字符串
+
+
+def test_model_version_and_onnx_headers_consistent():
+    """模型版本接口、/health 与 /model.onnx 的 ETag/X-Model-Version 必须一致。"""
+    health = requests.get(BASE + "/health", timeout=TIMEOUT).json()
+    ver = requests.get(BASE + "/model/version", timeout=TIMEOUT)
+    assert ver.status_code == 200
+    v = ver.json()
+    assert v["model_version"] == health["model_version"]
+    assert v["input_size"] == health["input_size"]
+    assert len(v["sha256"]) == 64 and v["size_bytes"] > 1000000
+    head = requests.head(BASE + "/model.onnx", timeout=TIMEOUT)
+    assert head.status_code == 200
+    assert head.headers.get("X-Model-Version") == health["model_version"]
+    assert health["model_version"] in head.headers.get("ETag", "")
+
+
+def test_predict_public_jpg_sample():
+    """公开集 jpg 样本也能走通预测，响应带当前模型版本。"""
+    if not JPG_SAMPLES:
+        pytest.skip("测试集里没有 jpg 公开样本")
+    sample = JPG_SAMPLES[0]
+    w, h = Image.open(sample).size
+    r = _upload(sample, content_type="image/jpeg")
+    assert r.status_code == 200
+    d = r.json()
+    assert d["image_size"] == [w, h]
+    assert d["model_version"] == requests.get(BASE + "/health", timeout=TIMEOUT).json()["model_version"]
+    assert d["num_detections"] == len(d["detections"]) >= 1
+    _assert_boxes_sane(d["detections"], w, h)
 
 
 def test_index_page_is_served():
@@ -142,27 +176,34 @@ def test_octet_stream_image_is_accepted():
 
 
 def test_letterbox_restores_bbox_to_original_canvas(tmp_path):
-    """把 416×416 的图贴到 1040×520 灰画布上：返回的框应是 1040×520 原图坐标。
+    """把测试图贴到 1100×700 灰画布上：返回的框应是原图画布坐标，而不是 416×416 输入空间。
 
-    如果忘了去 padding、或把框留在 640×640 的输入空间，IoU 会接近 0。
+    预期框取「原图单独推理的框」按贴图缩放/偏移换算，避免把整块贴图区当成香蕉框。
+    如果忘了去 padding、或把框留在 416 输入空间，IoU 会接近 0。
     """
+    base = _upload(SAMPLES[0], content_type="image/jpeg").json()["detections"][0]["bbox_xyxy"]
     src = Image.open(SAMPLES[0]).convert("RGB")
-    canvas = Image.new("RGB", (1040, 520), (200, 200, 200))
-    canvas.paste(src.resize((320, 320)), (120, 90))
+    w, h = src.size
+    side, ox, oy = 360, 240, 220
+    canvas = Image.new("RGB", (1100, 700), (200, 200, 200))
+    canvas.paste(src.resize((side, side)), (ox, oy))
     out = tmp_path / "canvas.png"
     canvas.save(out)
+    expected = [base[0] * side / w + ox, base[1] * side / h + oy,
+                base[2] * side / w + ox, base[3] * side / h + oy]
+    # 期望框右下坐标应超过 416，确保用例确实覆盖了「坐标不能被裁回 416」的边界
+    assert max(expected[2], expected[3]) > 416
 
     r = _upload(out)
     assert r.status_code == 200
     d = r.json()
-    assert d["image_size"] == [1040, 520]
+    assert d["image_size"] == [1100, 700]
     assert d["num_detections"] == len(d["detections"]) >= 1
-    _assert_boxes_sane(d["detections"], 1040, 520)
+    _assert_boxes_sane(d["detections"], 1100, 700)
 
-    pasted = (120, 90, 440, 410)
-    assert _iou(d["detections"][0]["bbox_xyxy"], pasted) > 0.6, d["detections"][0]
-    # 贴图区右下已超出原图 416 的边：坐标必须落在原图画布上，而不是被裁回 416
-    assert max(max(x["bbox_xyxy"][2], x["bbox_xyxy"][3]) for x in d["detections"]) > 416
+    top = d["detections"][0]
+    assert _iou(top["bbox_xyxy"], expected) > 0.7, (top, expected)
+    assert max(top["bbox_xyxy"][2], top["bbox_xyxy"][3]) > 416
 
 
 # ---------- 异常与契约 ----------

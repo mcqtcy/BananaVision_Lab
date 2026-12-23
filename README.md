@@ -2,13 +2,13 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
-> **English TL;DR** — A 923-image, four-class banana-ripeness dataset (104 self-collected + 819 public BananaImageBD images under CC BY 4.0, auto-boxed and spot-checked) and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 923 images in a few seconds, the blind-spot audit injects 9 defect types on all 915 clean images (4 in-bound semantic/position types are missed 100% of the time), an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 49 offline unit tests pass and 15 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
+> **English TL;DR** — A 923-image, four-class banana-ripeness dataset (104 self-collected + 819 public BananaImageBD images under CC BY 4.0, auto-boxed and spot-checked) and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 923 images in a few seconds, the blind-spot audit injects 9 defect types on all 923 clean images (4 in-bound semantic/position types are missed 100% of the time), the new 416×416 ONNX model (version `b5c04e9025af`) matches PyTorch at 100% class agreement (box IoU 0.9991) and the 923-image model lifts mAP50 on the 77-image public test subset from 0.0303 (104-image model) to 0.9518, an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 49 offline unit tests pass and 17 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
 
-数据集为 923 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。原始 104 张自采图之外，2026-12-23 引入 Mendeley BananaImageBD 公开检测集 819 张（CC BY 4.0，自动框 + 抽查，见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md)），重新分层划为 train 737 / valid 93 / test 93。`rotten` 仍只有 26 张，类别不均衡和自动框误差在 README 与扩增说明里都写明。
+数据集为 923 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。原始 104 张自采图之外，2026-12-23 引入 Mendeley BananaImageBD 公开检测集 819 张（CC BY 4.0，自动框 + 抽查，见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md)），按类别分层且近重复组内同 split 划为 train 737 / valid 93 / test 93。`rotten` 仍只有 26 张，类别不均衡和自动框误差在 README 与扩增说明里都写明。
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
 
-本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；49 条 pytest（新增 7 条重复划分单测）全过；缺陷注入盲区评估 96 张干净图 × 9 类缺陷约 0.1 秒跑完；大模型生成 12 条接口测试用例（glm-4-flash）19.6 秒，合法 12/12，自动抓出 3 条预期状态码与人工用例冲突。
+本机实测（2026-12-17）：质检 CLI 扫描 104 张图 0.84 秒；49 条 pytest（新增 7 条重复划分单测）全过；缺陷注入盲区评估 923 张干净图 × 9 类缺陷（8307 次）约 1 秒跑完；大模型生成 12 条接口测试用例（glm-4-flash）19.6 秒，合法 12/12，自动抓出 3 条预期状态码与人工用例冲突。
 
 ## 一键启动
 
@@ -61,10 +61,10 @@ pip install -r requirements.txt
 python AutoLabel_Tool/app.py        # 标注工具（GUI）
 python Train_Pipeline/evaluate.py   # 评估
 python Serve_API/main.py            # 推理服务，默认 0.0.0.0:8000（API_HOST 可改回 127.0.0.1）
-python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92   # 质检，不用装依赖
+python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.95   # 质检，不用装依赖
 python tools/split_audit.py --selftest                    # 划分审计自测，五条规则全触发
 python tools/split_audit.py                              # 划分审计：查图/标对应与跨子集重复
-python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92   # 缺陷注入看质检盲区
+python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.95   # 缺陷注入看质检盲区
 ```
 
 > 训练/评估请从项目根目录（`BananaVision_Lab`）运行；`Banana_Ripeness/data.yaml` 的 `path` 已改为相对路径。换电脑后如果 Ultralytics 仍报找不到数据集，把 `path` 改成你本机 `Banana_Ripeness/dataset` 的绝对路径即可；推理/服务/测试不依赖训练数据路径。
@@ -83,29 +83,38 @@ Windows 下也可以直接双击 `Serve_API_Java/build+start.bat`。
 
 - 923 张图：104 张自采（四类各 26）+ 819 张 Mendeley BananaImageBD 公开图（Green 212、Semi-ripe 204、Ripe 200、Overripe 203，CC BY 4.0，自动框 + 抽查）；
 - 映射后类别：unripe 442 / ripe 226 / overripe 229 / rotten 26；`rotten` 仍只有 26 张，测试集 3 张，该类的单次结果波动大；
-- 分层划分（seed=42）：train 737 / valid 93 / test 93；
+- 分层且近重复组内不跨 split 划分：train 737 / valid 93 / test 93；
+- 近重复审计（32×32 RGB MAD，阈值 3.2）：全库 16 组 / 33 张；原随机划分有 8 个跨 split 组（16 张图），重划后跨 split 近重复组 0、最小跨 split MAD 3.5，逐类数量不变，报告见 `项目文档/近重复审计报告.md`；
+- 原 104 张 8 个超大框已修（6 个整图框收紧、2 个贴边特写保留 94.2% 面积），`--max-area 0.95` 下 923/923 通过（100%）；
+- 自动框在 104 张人工复核框上的压力测试：IoU 均值 0.6204、中位数 0.6698，≥0.7 为 38/104；只作自动框 + 抽查，不当作复杂背景通用标注器，报告见 `项目文档/自动框验证报告.md`；
 - 划分经 `tools/split_audit.py` 核验：923 张 md5 全唯一、跨子集重复 0 张、图/标一一对应、每图 1 个框，问题 0 项；报告见 `项目文档/数据集划分审计报告.md`；
 - 自动框的边界、映射折中与来源详见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md) 与 `Banana_Ripeness/dataset_manifest.csv`。
 
-### 扩增数据训练结果（2026-12-23，CPU）
+### 扩增数据训练结果（2026-12-23，近重复重划后）
 
-YOLOv8n，imgsz=416、batch=16、seed=42；计划 15 轮，实际跑到第 10 轮停止（第 9–10 轮验证集 mAP 已持平），取 `runs/banana/weights/best.pt` 在 93 张测试集上评估：
+YOLOv8n，imgsz=416、batch=16、seed=42、10 轮（CPU 每轮约 100 秒），取 `runs/banana/weights/best.pt` 在新 93 张测试集上评估：
 
 | 指标 | 值 |
 |---|---:|
-| Precision | 0.7774 |
-| Recall | 0.9123 |
-| mAP50 | 0.8840 |
-| mAP50-95 | 0.7704 |
+| Precision | 0.8902 |
+| Recall | 0.8096 |
+| mAP50 | 0.8717 |
+| mAP50-95 | 0.8083 |
 
 | 类别 | 测试张数 | AP50 | AP50-95 |
 |---|---:|---:|---:|
-| unripe | 44 | 0.9698 | 0.8833 |
-| ripe | 23 | 0.9479 | 0.8082 |
-| overripe | 23 | 0.8981 | 0.8082 |
-| rotten | 3 | 0.7200 | 0.5820 |
+| unripe | 44 | 0.9518 | 0.9275 |
+| ripe | 23 | 0.9115 | 0.8414 |
+| overripe | 23 | 0.8912 | 0.8311 |
+| rotten | 3 | 0.7323 | 0.6330 |
 
-`rotten` 测试集只有 3 张，AP50 0.72 只能当参考；训练/评估的完整数据与边界见 [Train_Pipeline/output/expanded_test_report.md](Train_Pipeline/output/expanded_test_report.md)。复现命令：`python Banana_Ripeness/train_expanded.py`（脚本会自动生成 `data_local.yaml`，写绝对路径以绕开 Ultralytics 对相对 `path` 的解析问题）。
+`rotten` 测试集只有 3 张，AP50 0.73 只能当参考；训练/评估的完整数据与边界见 [Train_Pipeline/output/expanded_test_report.md](Train_Pipeline/output/expanded_test_report.md)。**首轮重划前指标（mAP50 0.8840 / mAP50-95 0.7704）与这组不是同一套测试图，不能直接对比。**
+
+**扩增消融**（同一份 77 张纯公开测试图，旧 104 模型 vs 新 923 模型）：mAP50 0.0303 → 0.9518（+0.9215），mAP50-95 0.0043 → 0.8897（+0.8854）；旧模型在公开白底图上几乎检不出目标，提升来自数据分布覆盖。完整表见 [Train_Pipeline/output/data_expansion_ablation.md](Train_Pipeline/output/data_expansion_ablation.md)。
+
+**ONNX 导出**：`Serve_API/model.onnx` 已按 416 输入重导（版本 `b5c04e9025af`，12.1 MB，输出 `[1,8,3549]`）；PT 与 ONNX 在 93 张测试图上类别一致 93/93，框 IoU 均值 0.9991、置信度最大差 0.0065。[Train_Pipeline/output/onnx_consistency_report.md](Train_Pipeline/output/onnx_consistency_report.md)
+
+复现命令：`python Banana_Ripeness/train_expanded.py`（脚本会自动生成 `data_local.yaml`，写绝对路径以绕开 Ultralytics 对相对 `path` 的解析问题）。
 
 > 旧版 104 张（96/4/4）的 50 轮训练与 5 折评估结果保留在下方“多折重复评估”一节作历史记录；那批数字对应的测试集 4 张，不能与扩增后的 93 张测试集直接对比。
 
@@ -117,26 +126,26 @@ Python 3.10+（本机 Python 3.14 实测；依赖清单见根目录 `requirement
 
 `tools/qc_blindspot.py` 回答一个问题：这 6 条规则到底查不出什么？做法不是列清单，而是往干净标注里**注入已知缺陷**再跑规则（纯标准库，不改原始数据）。
 
-- 先按 `max_area=0.92` 跑基线：923 张里 8 张超大框被报出（全部来自原 104 张旧标注），**排除这 8 张**，只用其余 915 张干净图做注入；
-- 9 类缺陷各注入 915 次（改第一个框）：类别互换、框小幅偏移 0.03、框大幅偏移、框缩小一半（宽高 ×0.5）、整图漏标、坐标越界、缩成噪点框（0.008）、放大到满屏（0.98）、重复标一个框；
+- 先按 `max_area=0.95` 跑基线：923 张图 0 张报错，全部 923 张干净图参与注入；
+- 9 类缺陷各注入 923 次（改第一个框）：类别互换、框小幅偏移 0.03、框大幅偏移、框缩小一半（宽高 ×0.5）、整图漏标、坐标越界、缩成噪点框（0.008）、放大到满屏（0.98）、重复标一个框；
 - 注入后 `check_boxes` 返回任何问题即算抓出，逐类算检出率；第 6 条「类别不均衡」是全库统计，单列不混入。
 
 | 缺陷类型 | 归类 | 注入 | 抓出 | 检出率 |
 |---|---|---|---|---|
-| 类别互换 | 盲区 | 915 | 0 | 0% |
-| 框小幅偏移 | 盲区 | 915 | 0 | 0% |
-| 框大幅偏移 | 盲区 | 915 | 0 | 0% |
-| 框缩小一半 | 盲区 | 915 | 0 | 0% |
-| 整图漏标 | 硬错误 | 915 | 915 | 100% |
-| 坐标越界 | 硬错误 | 915 | 915 | 100% |
-| 缩成噪点框 | 硬错误 | 915 | 915 | 100% |
-| 放大到满屏 | 硬错误 | 915 | 915 | 100% |
-| 重复标一个框 | 硬错误 | 915 | 915 | 100% |
+| 类别互换 | 盲区 | 923 | 0 | 0% |
+| 框小幅偏移 | 盲区 | 923 | 0 | 0% |
+| 框大幅偏移 | 盲区 | 923 | 0 | 0% |
+| 框缩小一半 | 盲区 | 923 | 0 | 0% |
+| 整图漏标 | 硬错误 | 923 | 923 | 100% |
+| 坐标越界 | 硬错误 | 923 | 923 | 100% |
+| 缩成噪点框 | 硬错误 | 923 | 923 | 100% |
+| 放大到满屏 | 硬错误 | 923 | 923 | 100% |
+| 重复标一个框 | 硬错误 | 923 | 923 | 100% |
 
 结论：6 条规则对格式/几何极端错误（漏标、越界、超小/超大、重复框）全部命中，但对**框得规整、位置/大小/类别却错了**的 4 类语义错误完全无感——这正是规则质检的边界，需要模型预标注交叉比对与分层人工抽检兜底。完整方法与下一步方向见 [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)。
 
 ```bash
-python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.92   # 约 0.1 秒，写 md 报告
+python tools/qc_blindspot.py Banana_Ripeness/dataset --max-area 0.95   # 约 0.1 秒，写 md 报告
 python -m pytest tests/pytest/test_blindspot.py -q                      # 4 条单测：变异函数/检出率/基线排除/CLI 报告
 ```
 
@@ -172,17 +181,17 @@ python -m pytest tests/pytest/test_case_gen.py -q   # 3 条单测：解析/校�
 
 ```bash
 启动.bat 3                              # 或 python Serve_API/main.py
-python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函数，含 2 组参数化）
+python -m pytest tests/api -v           # 17 passed（15 个测试函数，含 2 组参数化）
 ```
 
 | 分组 | 用例 | 预期 |
 |---|---|---|
-| 服务状态 | `GET /health` | 200；status=ok、backend 为 onnxruntime/ultralytics、四类映射固定 |
+| 服务状态 | `GET /health` | 200；status=ok、backend 为 onnxruntime/ultralytics、四类映射固定、带 `model_version` 与 `input_size` |
+| 服务状态 | `GET /model/version`、`HEAD /model.onnx` | 版本号、sha256、输入尺寸与 `/health` 一致；`ETag`/`X-Model-Version` 含同一版本号 |
 | 服务状态 | `GET /` | 200；text/html；标题「香蕉成熟度检测」 |
 | 契约 | `GET /openapi.json` | /predict 为 multipart、file 字段 required 且 binary、声明 422 |
-| 正常推理 | `POST /predict`（image/png） | 200；image_size 与原图一致；num_detections==len(detections)；类别/置信度/框合法且降序 |
-| 正常推理 | `POST /predict`（octet-stream） | 200；同样出框 |
-| 坐标还原 | 1040×520 画布贴 320×320 香蕉图 | image_size=[1040,520]；框与贴图区 IoU>0.6，且坐标超出原图 416 的边（letterbox 缩放与 padding 被还原回原图） |
+| 正常推理 | `POST /predict`（image/png、公开集 jpg、octet-stream） | 200；image_size 与原图一致；num_detections==len(detections)；带 `model_version`；类别/置信度/框合法且降序 |
+| 坐标还原 | 1100×700 画布贴 360×360 香蕉图 | image_size=[1100,700]；框与「原图单独推理换算到画布」的预期框 IoU>0.7，且坐标超过 416（letterbox 缩放与 padding 还原回原图） |
 | 异常 | Content-Type=text/plain、application/json | 415；error 提示仅支持图片上传 |
 | 异常 | 非图片字节（image/png、octet-stream） | 400；{"error":"图片无法解析"} |
 | 异常 | 0 字节文件 | 400；同上 |
@@ -198,11 +207,11 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 
 ## 微信小程序（`miniprogram/`，2026-12-17 补充）
 
-原生小程序（WXML/WXSS/JS，无 npm 依赖），**端侧推理**：用微信小程序 AI 推理能力（`wx.createInferenceSession`）在手机本机跑 YOLOv8n ONNX 模型。模型（约 12.3 MB）不放代码包（单个分包上限 2 MB，且预览会过滤无依赖文件），首次打开时经 `GET /model.onnx` 下载到 `USER_DATA_PATH/banana_model.onnx` 缓存，之后直接读本地文件、**离线可用**。
+原生小程序（WXML/WXSS/JS，无 npm 依赖），**端侧推理**：用微信小程序 AI 推理能力（`wx.createInferenceSession`）在手机本机跑 YOLOv8n ONNX 模型。模型（约 12.1 MB，版本 `b5c04e9025af`）不放代码包（单个分包上限 2 MB，且预览会过滤无依赖文件），首次打开时经 `GET /model.onnx` 下载到 `USER_DATA_PATH/banana_model.onnx` 缓存，之后直接读本地文件、**离线可用**；版本号不匹配会自动重新下载。
 
 - 选图 / 拍照（`wx.chooseMedia`）或「用示例图片」（`images/sample.png`，即数据集 `test_001.png`，416×416）；
-- 模型下载顺序：本机缓存 → 页面「服务地址」+ `/model.onnx`（真机用电脑局域网 IP）→ 公网 CDN 兜底（开发版预览不校验域名时）；全部失败会逐条显示 URL 与报错；
-- 前处理：letterbox 到 640×640、`#727272` 灰底、`/255` 归一化、NCHW float32；输出 `output0 [1,8,8400]`，置信度阈值 0.25，逐类 NMS IoU 0.45，坐标按 letterbox 还原（与 `Serve_API/main.py` 一致，JS 后处理与后端对照结果一致）；
+- 模型下载顺序：本机缓存（版本号匹配才直接用）→ 页面「服务地址」+ `/model.onnx`（真机用电脑局域网 IP）→ 公网 CDN 兜底（开发版预览不校验域名时）；全部失败会逐条显示 URL 与报错；
+- 前处理：letterbox 到 416×416、`#727272` 灰底、`/255` 归一化、NCHW float32；输出 `output0 [1,8,3549]`，置信度阈值 0.25，逐类 NMS IoU 0.45，坐标按 letterbox 还原（与 `Serve_API/main.py` 一致，JS 后处理与后端对照均为 `unripe 0.8877，bbox [0.0, 3.7, 416.0, 371.0]`）；
 - 用 `canvas type="2d"` 按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕）；
 - 页面顶部显示本机模型状态（可重试、可进「本机模型说明」页），下方列出每个目标的类别、置信度与框坐标；
 - 保留远程降级模式（页面点「改用远程服务」）：`wx.uploadFile`（`name: 'file'`）上传到 `{apiBase}/predict`；非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。
@@ -214,17 +223,17 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 文档都在 `项目文档/`，按"接手的人怎么用"来组织：
 
 - [项目文档/接口契约.md](项目文档/接口契约.md)：两个服务的接口契约、字段含义、8 个错误码分别在什么情况下出现、ONNX 和 PyTorch 结果怎么对齐校验
-- [项目文档/质检规则.md](项目文档/质检规则.md)：6 条质检规则的判据、阈值从 0.80 调到 0.92 的完整过程、这套规则查不出什么
+- [项目文档/质检规则.md](项目文档/质检规则.md)：6 条质检规则的判据、阈值从 0.80 到 0.95 的完整过程、这套规则查不出什么
 - [项目文档/项目说明.md](项目文档/项目说明.md)
 - [项目文档/标注规范.md](项目文档/标注规范.md)
 - [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md)：2026-12-23 引入 BananaImageBD 公开数据（819 张、CC BY 4.0）的来源、类别映射、自动框方法、划分与已知短板
 - [项目文档/质检报告.md](项目文档/质检报告.md)：单图标注的 6 条规则与阈值校准过程
 - [项目文档/数据集划分审计报告.md](项目文档/数据集划分审计报告.md)：图/标对应、跨子集 md5 查重、类别分布与框数
-- [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)：对 96 张干净图逐类注入 9 种缺陷（类别互换、偏移、缩放、漏标、越界、噪点、满屏、重复框等），量化 6 条规则抓得住什么、抓不住什么
+- [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)：对 923 张干净图逐类注入 9 种缺陷（8307 次；类别互换、偏移、缩放、漏标、越界、噪点、满屏、重复框等），量化 6 条规则抓得住什么、抓不住什么
 - [分析/README.md](分析/README.md)：分析目录索引与数据流
 - [分析/数据分析报告.md](分析/数据分析报告.md)
-- [分析/可视化报告.html](分析/可视化报告.html)：把阈值敏感度、面积分位、各类面积均值画成图，浏览器直接打开，无依赖
-- [分析/看板/数据看板.html](分析/看板/数据看板.html)：数据质量看板（类别均衡、子集划分、阈值敏感度、构图集中度），6 张卡的数字全部由 `queries.sql` 从 `banana.db` 查出，SVG 手写、离线可开
+- [分析/可视化报告.html](分析/可视化报告.html)：把阈值敏感度、面积分位、各类面积均值画成图，浏览器直接打开，无依赖（扩增前 104 张自采库的历史产物）
+- [分析/看板/数据看板.html](分析/看板/数据看板.html)：数据质量看板（类别均衡、子集划分、阈值敏感度、构图集中度），6 张卡的数字全部由 `queries.sql` 从 `banana.db` 查出，SVG 手写、离线可开（扩增前 104 张自采库的历史产物）
 - [分析/数仓/README.md](分析/数仓/README.md)：把原始标注拆成 ODS / DWD / ADS 三层，DWD 里带数据质量校验视图，ADS 出 5 张指标表供看板直接读；脚本 [`数仓/warehouse_layers.sql`](分析/数仓/warehouse_layers.sql) 可直接 `sqlite3 banana.db < 数仓/warehouse_layers.sql` 跑
 - [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
 - [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)、[miniprogram/README.md](miniprogram/README.md)（微信小程序）
@@ -266,7 +275,7 @@ GitHub: github.com/mcqtcy · asdmdlbjn21@163.com
 | `分析/pandas版/` | pandas 独立复现同一套口径 | 与 SQL **8 项逐项全等**；图表纯手写 SVG，不依赖 matplotlib |
 | `分析/流水线/` | 端到端流水线 | 采集→清洗→入库→指标→日报→核数，产出 `日报.md` / `证据.json` / `trace.jsonl` |
 | `tests/pytest/` | 49 条 pytest | 质检逻辑 20 + 盲区评估 4 + 用例生成 3 + 爬虫 9 + 流水线 6 + 重复划分/聚合 7 |
-| `tests/api/`、`测试/postman/` | 接口自动化 15 条 + Postman 集合 9 条请求 | 对运行中的 Python 服务（8000）发真实请求：健康检查、OpenAPI 契约、正常推理、letterbox 坐标还原、415/400/422/405/404、6 并发 |
+| `tests/api/`、`测试/postman/` | 接口自动化 17 条 + Postman 集合 9 条请求 | 对运行中的 Python 服务（8000）发真实请求：健康检查、模型版本/ETag、OpenAPI 契约、正常推理、letterbox 坐标还原、415/400/422/405/404、6 并发 |
 | `.github/workflows/` | CI | pytest + 划分审计自检 + 质检 CLI + 质检盲区评估 |
 
 ### 跑法
@@ -274,7 +283,7 @@ GitHub: github.com/mcqtcy · asdmdlbjn21@163.com
 ```bash
 python 分析/流水线/pipeline.py        # 端到端跑一遍；核数不过就非零退出
 python 分析/build_db.py               # 重建 banana.db
-python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.92
+python tools/label_audit.py Banana_Ripeness/dataset --max-area 0.95
 python tools/split_audit.py --selftest
 python 分析/爬虫/demo_site.py         # 起本机测试站（含 robots.txt）
 python 分析/爬虫/crawler.py --base http://127.0.0.1:8000 --pages 5
@@ -294,7 +303,7 @@ python 分析/pandas版/analysis_pandas.py
 
 ### 边界
 
-- 104 张样本只验证流程与口径，不作统计推断。
+- 923 张样本里 rotten 只有 26 张，验证的是流程与口径，不对总体做统计推断。
 - 数仓是单机 SQLite 三层示例，未涉及分区、调度、元数据管理，维度建模只做打宽。
 - pandas 版是**补充脚本**，不参与生产链路。
 - 爬虫只处理表格结构，不解析 JS 渲染，不做反爬对抗。

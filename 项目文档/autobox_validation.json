@@ -1,0 +1,2308 @@
+{
+  "summary": {
+    "total": 104,
+    "iou_threshold": 0.5,
+    "overall": {
+      "n": 104,
+      "mean": 0.6204,
+      "median": 0.6698,
+      "min": 0.0,
+      "max": 0.9102
+    },
+    "ge_0_5": 84,
+    "ge_0_7": 38,
+    "ge_0_8": 18,
+    "fallback_count": 6,
+    "error_count": 6,
+    "by_class": {
+      "unripe": {
+        "n": 26,
+        "mean": 0.6314,
+        "median": 0.6776,
+        "min": 0.0,
+        "max": 0.9102
+      },
+      "ripe": {
+        "n": 26,
+        "mean": 0.5744,
+        "median": 0.6153,
+        "min": 0.0,
+        "max": 0.903
+      },
+      "overripe": {
+        "n": 26,
+        "mean": 0.6319,
+        "median": 0.6856,
+        "min": 0.0644,
+        "max": 0.8073
+      },
+      "rotten": {
+        "n": 26,
+        "mean": 0.6442,
+        "median": 0.5787,
+        "min": 0.4025,
+        "max": 0.8913
+      }
+    }
+  },
+  "results": [
+    {
+      "split": "train",
+      "image": "train/images/test_001.png",
+      "name": "test_001.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.8433,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        16.0,
+        416.0,
+        345.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        40.0,
+        416.0,
+        318.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_001_o.png",
+      "name": "train_001_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6698,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        49.0,
+        416.0,
+        401.0
+      ],
+      "pred_xyxy": [
+        10.0,
+        134.0,
+        416.0,
+        375.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_002_f.png",
+      "name": "train_002_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6698,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        49.0,
+        415.0,
+        401.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        134.0,
+        406.0,
+        375.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_004_o.png",
+      "name": "train_004_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.0,
+      "fallback": false,
+      "error": "自动框失败: Banana_Ripeness\\dataset\\train\\images\\train_004_o.png",
+      "ref_xyxy": [
+        1.0,
+        49.0,
+        416.0,
+        401.0
+      ],
+      "pred_xyxy": null
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_006_b.png",
+      "name": "train_006_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.0,
+      "fallback": false,
+      "error": "自动框失败: Banana_Ripeness\\dataset\\train\\images\\train_006_b.png",
+      "ref_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        392.0
+      ],
+      "pred_xyxy": null
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_008_f.png",
+      "name": "train_008_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7844,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        39.0,
+        415.0,
+        370.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        102.0,
+        416.0,
+        380.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_009_b.png",
+      "name": "train_009_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7937,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        39.0,
+        416.0,
+        370.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        102.0,
+        416.0,
+        376.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_010_o.png",
+      "name": "train_010_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.658,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        35.0,
+        416.0,
+        350.0
+      ],
+      "pred_xyxy": [
+        40.0,
+        74.0,
+        416.0,
+        300.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_011_f.png",
+      "name": "train_011_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.658,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        -0.0,
+        35.0,
+        410.0,
+        350.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        74.0,
+        376.0,
+        300.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_013_o.png",
+      "name": "train_013_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7167,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        42.0,
+        411.0,
+        358.0
+      ],
+      "pred_xyxy": [
+        14.0,
+        80.0,
+        406.0,
+        314.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_014_f.png",
+      "name": "train_014_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7167,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        5.0,
+        42.0,
+        410.0,
+        358.0
+      ],
+      "pred_xyxy": [
+        10.0,
+        80.0,
+        402.0,
+        314.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_015_b.png",
+      "name": "train_015_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7192,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        42.0,
+        411.0,
+        358.0
+      ],
+      "pred_xyxy": [
+        16.0,
+        78.0,
+        406.0,
+        314.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_016_o.png",
+      "name": "train_016_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7362,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        21.0,
+        36.0,
+        416.0,
+        331.0
+      ],
+      "pred_xyxy": [
+        43.0,
+        70.0,
+        416.0,
+        300.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_017_f.png",
+      "name": "train_017_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7362,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        36.0,
+        395.0,
+        331.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        70.0,
+        373.0,
+        300.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_018_b.png",
+      "name": "train_018_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7074,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        21.0,
+        36.0,
+        416.0,
+        331.0
+      ],
+      "pred_xyxy": [
+        43.0,
+        79.0,
+        416.0,
+        300.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_019_o.png",
+      "name": "train_019_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6776,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        23.0,
+        416.0,
+        309.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_020_f.png",
+      "name": "train_020_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6776,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        -0.0,
+        23.0,
+        410.0,
+        309.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_023_f.png",
+      "name": "train_023_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6614,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        53.0,
+        413.0,
+        365.0
+      ],
+      "pred_xyxy": [
+        12.0,
+        101.0,
+        402.0,
+        319.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_024_b.png",
+      "name": "train_024_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.657,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        3.0,
+        53.0,
+        415.0,
+        365.0
+      ],
+      "pred_xyxy": [
+        13.0,
+        104.0,
+        404.0,
+        320.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/valid_001.png",
+      "name": "valid_001.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.9102,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        51.0,
+        416.0,
+        404.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        78.0,
+        416.0,
+        400.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/test_002.png",
+      "name": "test_002.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.8263,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        44.0,
+        416.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        108.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_025_o.png",
+      "name": "train_025_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.8058,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        56.0,
+        1.0,
+        392.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_028_o.png",
+      "name": "train_028_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.6916,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        35.0,
+        54.0,
+        386.0,
+        395.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_030_b.png",
+      "name": "train_030_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.6916,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        35.0,
+        54.0,
+        386.0,
+        395.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_031_o.png",
+      "name": "train_031_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.0,
+      "fallback": false,
+      "error": "自动框失败: Banana_Ripeness\\dataset\\train\\images\\train_031_o.png",
+      "ref_xyxy": [
+        21.0,
+        82.0,
+        406.0,
+        370.0
+      ],
+      "pred_xyxy": null
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_032_f.png",
+      "name": "train_032_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.0,
+      "fallback": false,
+      "error": "自动框失败: Banana_Ripeness\\dataset\\train\\images\\train_032_f.png",
+      "ref_xyxy": [
+        10.0,
+        82.0,
+        395.0,
+        370.0
+      ],
+      "pred_xyxy": null
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_034_o.png",
+      "name": "train_034_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.4663,
+      "fallback": true,
+      "error": "",
+      "ref_xyxy": [
+        20.0,
+        0.0,
+        214.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_035_f.png",
+      "name": "train_035_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.4663,
+      "fallback": true,
+      "error": "",
+      "ref_xyxy": [
+        202.0,
+        0.0,
+        396.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_036_b.png",
+      "name": "train_036_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.4688,
+      "fallback": true,
+      "error": "",
+      "ref_xyxy": [
+        20.0,
+        0.0,
+        215.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_038_f.png",
+      "name": "train_038_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.903,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        11.0,
+        415.0,
+        274.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        26.0,
+        416.0,
+        264.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_040_o.png",
+      "name": "train_040_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.6346,
+      "fallback": true,
+      "error": "",
+      "ref_xyxy": [
+        80.0,
+        0.0,
+        344.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_041_f.png",
+      "name": "train_041_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.6346,
+      "fallback": true,
+      "error": "",
+      "ref_xyxy": [
+        72.0,
+        0.0,
+        336.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_042_b.png",
+      "name": "train_042_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.1392,
+      "fallback": true,
+      "error": "",
+      "ref_xyxy": [
+        80.0,
+        0.0,
+        345.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        277.0,
+        0.0,
+        416.0,
+        264.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_043_o.png",
+      "name": "train_043_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.4867,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        97.0,
+        10.0,
+        366.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        140.0,
+        32.0,
+        281.0,
+        409.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_046_o.png",
+      "name": "train_046_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.5878,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        2.0,
+        61.0,
+        416.0,
+        347.0
+      ],
+      "pred_xyxy": [
+        14.0,
+        135.0,
+        405.0,
+        313.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_047_f.png",
+      "name": "train_047_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.5878,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        61.0,
+        414.0,
+        347.0
+      ],
+      "pred_xyxy": [
+        11.0,
+        135.0,
+        402.0,
+        313.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/valid_002.png",
+      "name": "valid_002.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.8683,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        54.0,
+        416.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        101.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_050_f.png",
+      "name": "train_050_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7002,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        3.0,
+        31.0,
+        406.0,
+        372.0
+      ],
+      "pred_xyxy": [
+        10.0,
+        102.0,
+        406.0,
+        345.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_051_b.png",
+      "name": "train_051_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6956,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        10.0,
+        31.0,
+        413.0,
+        372.0
+      ],
+      "pred_xyxy": [
+        10.0,
+        102.0,
+        405.0,
+        344.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_052_o.png",
+      "name": "train_052_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.0644,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        16.0,
+        61.0,
+        416.0,
+        403.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        349.0,
+        183.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_053_f.png",
+      "name": "train_053_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.0644,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        61.0,
+        400.0,
+        403.0
+      ],
+      "pred_xyxy": [
+        233.0,
+        349.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_054_b.png",
+      "name": "train_054_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.1874,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        16.0,
+        61.0,
+        416.0,
+        403.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        244.0,
+        183.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_055_o.png",
+      "name": "train_055_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6466,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        67.0,
+        416.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        190.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_056_f.png",
+      "name": "train_056_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6466,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        67.0,
+        415.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        190.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_059_f.png",
+      "name": "train_059_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6273,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        73.0,
+        414.0,
+        367.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        131.0,
+        416.0,
+        316.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_060_b.png",
+      "name": "train_060_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.624,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        2.0,
+        73.0,
+        416.0,
+        367.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        130.0,
+        416.0,
+        314.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_061_o.png",
+      "name": "train_061_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7913,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        19.0,
+        65.0,
+        416.0,
+        382.0
+      ],
+      "pred_xyxy": [
+        27.0,
+        83.0,
+        416.0,
+        339.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_062_f.png",
+      "name": "train_062_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7913,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        -0.0,
+        65.0,
+        397.0,
+        382.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        83.0,
+        389.0,
+        339.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_065_f.png",
+      "name": "train_065_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.8073,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        5.0,
+        65.0,
+        405.0,
+        381.0
+      ],
+      "pred_xyxy": [
+        12.0,
+        73.0,
+        400.0,
+        336.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_066_b.png",
+      "name": "train_066_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7767,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        11.0,
+        65.0,
+        411.0,
+        381.0
+      ],
+      "pred_xyxy": [
+        16.0,
+        75.0,
+        401.0,
+        330.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_068_f.png",
+      "name": "train_068_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6857,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        -0.0,
+        58.0,
+        411.0,
+        340.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        76.0,
+        416.0,
+        271.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_069_b.png",
+      "name": "train_069_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6822,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        5.0,
+        58.0,
+        416.0,
+        340.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        76.0,
+        416.0,
+        270.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_070_o.png",
+      "name": "train_070_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6856,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        9.0,
+        74.0,
+        412.0,
+        375.0
+      ],
+      "pred_xyxy": [
+        20.0,
+        136.0,
+        398.0,
+        356.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_071_f.png",
+      "name": "train_071_f.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6856,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        4.0,
+        74.0,
+        407.0,
+        375.0
+      ],
+      "pred_xyxy": [
+        18.0,
+        136.0,
+        396.0,
+        356.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_072_b.png",
+      "name": "train_072_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6744,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        9.0,
+        74.0,
+        412.0,
+        375.0
+      ],
+      "pred_xyxy": [
+        20.0,
+        139.0,
+        397.0,
+        356.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/valid_003.png",
+      "name": "valid_003.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7142,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        13.0,
+        70.0,
+        402.0,
+        347.0
+      ],
+      "pred_xyxy": [
+        22.0,
+        119.0,
+        385.0,
+        331.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/test_004.png",
+      "name": "test_004.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.4025,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        25.0,
+        31.0,
+        416.0,
+        380.0
+      ],
+      "pred_xyxy": [
+        44.0,
+        106.0,
+        381.0,
+        269.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_074_f.png",
+      "name": "train_074_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5787,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        5.0,
+        84.0,
+        407.0,
+        395.0
+      ],
+      "pred_xyxy": [
+        23.0,
+        143.0,
+        416.0,
+        334.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_075_b.png",
+      "name": "train_075_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5772,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        9.0,
+        84.0,
+        411.0,
+        395.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        143.0,
+        392.0,
+        334.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_076_o.png",
+      "name": "train_076_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.4743,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        2.0,
+        50.0,
+        383.0,
+        365.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        98.0,
+        314.0,
+        281.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_077_f.png",
+      "name": "train_077_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.4743,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        33.0,
+        50.0,
+        414.0,
+        365.0
+      ],
+      "pred_xyxy": [
+        102.0,
+        98.0,
+        416.0,
+        281.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_079_o.png",
+      "name": "train_079_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.8845,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        14.0,
+        80.0,
+        416.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        23.0,
+        112.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_081_b.png",
+      "name": "train_081_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.8913,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        14.0,
+        80.0,
+        416.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        20.0,
+        112.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_082_o.png",
+      "name": "train_082_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.8062,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        62.0,
+        2.0,
+        399.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_083_f.png",
+      "name": "train_083_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.8062,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        17.0,
+        2.0,
+        354.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_084_b.png",
+      "name": "train_084_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.8062,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        62.0,
+        2.0,
+        399.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_085_o.png",
+      "name": "train_085_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.758,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        56.0,
+        416.0,
+        316.0
+      ],
+      "pred_xyxy": [
+        9.0,
+        86.0,
+        409.0,
+        288.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_087_b.png",
+      "name": "train_087_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.758,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        56.0,
+        416.0,
+        316.0
+      ],
+      "pred_xyxy": [
+        9.0,
+        86.0,
+        409.0,
+        288.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_088_o.png",
+      "name": "train_088_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.6091,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        128.0,
+        84.0,
+        416.0,
+        388.0
+      ],
+      "pred_xyxy": [
+        148.0,
+        134.0,
+        416.0,
+        333.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_089_f.png",
+      "name": "train_089_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.6091,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        84.0,
+        288.0,
+        388.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        134.0,
+        268.0,
+        333.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_091_o.png",
+      "name": "train_091_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5446,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        11.0,
+        40.0,
+        391.0,
+        288.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_092_f.png",
+      "name": "train_092_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5446,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        25.0,
+        40.0,
+        405.0,
+        288.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_093_b.png",
+      "name": "train_093_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5446,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        11.0,
+        40.0,
+        391.0,
+        288.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_094_o.png",
+      "name": "train_094_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5668,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        16.0,
+        44.0,
+        385.0,
+        348.0
+      ],
+      "pred_xyxy": [
+        20.0,
+        95.0,
+        360.0,
+        282.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/train_095_f.png",
+      "name": "train_095_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5668,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        31.0,
+        44.0,
+        400.0,
+        348.0
+      ],
+      "pred_xyxy": [
+        56.0,
+        95.0,
+        396.0,
+        282.0
+      ]
+    },
+    {
+      "split": "train",
+      "image": "train/images/valid_004.png",
+      "name": "valid_004.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.7018,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        28.0,
+        36.0,
+        376.0,
+        385.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_003_b.png",
+      "name": "train_003_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6698,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        49.0,
+        416.0,
+        401.0
+      ],
+      "pred_xyxy": [
+        10.0,
+        133.0,
+        416.0,
+        374.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_005_f.png",
+      "name": "train_005_f.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.0,
+      "fallback": false,
+      "error": "自动框失败: Banana_Ripeness\\dataset\\valid\\images\\train_005_f.png",
+      "ref_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        392.0
+      ],
+      "pred_xyxy": null
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_012_b.png",
+      "name": "train_012_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6297,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        35.0,
+        416.0,
+        350.0
+      ],
+      "pred_xyxy": [
+        43.0,
+        79.0,
+        411.0,
+        300.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_026_f.png",
+      "name": "train_026_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.8058,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        24.0,
+        1.0,
+        360.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_044_f.png",
+      "name": "train_044_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.4867,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        50.0,
+        10.0,
+        319.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        135.0,
+        32.0,
+        276.0,
+        409.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_048_b.png",
+      "name": "train_048_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.5959,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        2.0,
+        61.0,
+        416.0,
+        347.0
+      ],
+      "pred_xyxy": [
+        13.0,
+        134.0,
+        405.0,
+        314.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/test_003.png",
+      "name": "test_003.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6371,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        11.0,
+        62.0,
+        416.0,
+        340.0
+      ],
+      "pred_xyxy": [
+        18.0,
+        96.0,
+        384.0,
+        292.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_057_b.png",
+      "name": "train_057_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6466,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        67.0,
+        416.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        190.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_064_o.png",
+      "name": "train_064_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.8073,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        11.0,
+        65.0,
+        411.0,
+        381.0
+      ],
+      "pred_xyxy": [
+        16.0,
+        73.0,
+        404.0,
+        336.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_073_o.png",
+      "name": "train_073_o.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5787,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        9.0,
+        84.0,
+        411.0,
+        395.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        143.0,
+        393.0,
+        334.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_086_f.png",
+      "name": "train_086_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.758,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        -0.0,
+        56.0,
+        410.0,
+        316.0
+      ],
+      "pred_xyxy": [
+        7.0,
+        86.0,
+        407.0,
+        288.0
+      ]
+    },
+    {
+      "split": "valid",
+      "image": "valid/images/train_090_b.png",
+      "name": "train_090_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5764,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        128.0,
+        84.0,
+        416.0,
+        388.0
+      ],
+      "pred_xyxy": [
+        149.0,
+        144.0,
+        416.0,
+        333.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_007_o.png",
+      "name": "train_007_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.7844,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        39.0,
+        416.0,
+        370.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        102.0,
+        416.0,
+        380.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_021_b.png",
+      "name": "train_021_b.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6776,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        6.0,
+        23.0,
+        416.0,
+        309.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_022_o.png",
+      "name": "train_022_o.png",
+      "class_id": 0,
+      "class_name": "unripe",
+      "iou": 0.6614,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        3.0,
+        53.0,
+        415.0,
+        365.0
+      ],
+      "pred_xyxy": [
+        14.0,
+        101.0,
+        404.0,
+        319.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_027_b.png",
+      "name": "train_027_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.8058,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        56.0,
+        1.0,
+        392.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_029_f.png",
+      "name": "train_029_f.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.6916,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        30.0,
+        54.0,
+        381.0,
+        395.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        0.0,
+        416.0,
+        416.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_033_b.png",
+      "name": "train_033_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.0,
+      "fallback": false,
+      "error": "自动框失败: Banana_Ripeness\\dataset\\test\\images\\train_033_b.png",
+      "ref_xyxy": [
+        21.0,
+        82.0,
+        406.0,
+        370.0
+      ],
+      "pred_xyxy": null
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_037_o.png",
+      "name": "train_037_o.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.903,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        11.0,
+        416.0,
+        274.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        26.0,
+        416.0,
+        264.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_039_b.png",
+      "name": "train_039_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.8992,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        1.0,
+        11.0,
+        416.0,
+        274.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        26.0,
+        416.0,
+        263.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_045_b.png",
+      "name": "train_045_b.png",
+      "class_id": 1,
+      "class_name": "ripe",
+      "iou": 0.4867,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        97.0,
+        10.0,
+        366.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        140.0,
+        32.0,
+        281.0,
+        409.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_049_o.png",
+      "name": "train_049_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7002,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        10.0,
+        31.0,
+        413.0,
+        372.0
+      ],
+      "pred_xyxy": [
+        10.0,
+        102.0,
+        406.0,
+        345.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_058_o.png",
+      "name": "train_058_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6273,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        2.0,
+        73.0,
+        416.0,
+        367.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        131.0,
+        416.0,
+        316.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_063_b.png",
+      "name": "train_063_b.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.7738,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        19.0,
+        65.0,
+        416.0,
+        382.0
+      ],
+      "pred_xyxy": [
+        28.0,
+        86.0,
+        416.0,
+        337.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_067_o.png",
+      "name": "train_067_o.png",
+      "class_id": 2,
+      "class_name": "overripe",
+      "iou": 0.6857,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        5.0,
+        58.0,
+        416.0,
+        340.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        76.0,
+        416.0,
+        271.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_078_b.png",
+      "name": "train_078_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.4834,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        2.0,
+        50.0,
+        383.0,
+        365.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        98.0,
+        320.0,
+        281.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_080_f.png",
+      "name": "train_080_f.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.8845,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        0.0,
+        80.0,
+        402.0,
+        416.0
+      ],
+      "pred_xyxy": [
+        0.0,
+        112.0,
+        393.0,
+        416.0
+      ]
+    },
+    {
+      "split": "test",
+      "image": "test/images/train_096_b.png",
+      "name": "train_096_b.png",
+      "class_id": 3,
+      "class_name": "rotten",
+      "iou": 0.5621,
+      "fallback": false,
+      "error": "",
+      "ref_xyxy": [
+        16.0,
+        44.0,
+        385.0,
+        348.0
+      ],
+      "pred_xyxy": [
+        21.0,
+        95.0,
+        360.0,
+        281.0
+      ]
+    }
+  ]
+}

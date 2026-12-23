@@ -2,6 +2,8 @@
 
 从标注数据到可部署模型的三个脚本。上游 `AutoLabel_Tool`（标注与质检），下游 `Serve_API` / `Serve_API_Java`（部署）。
 
+> **口径提示：本目录是扩增前的旧流水线（104 张数据集、96/4/4 划分、CPU 50 轮），下面的数字是旧 104 张那套的历史记录，不能当现行指标。** 现行口径是 923 张数据集（104 自采 + 819 公开 CC BY 4.0）、train 737 / valid 93 / test 93、YOLOv8n imgsz 416 / batch 16 / seed 42 / CPU 10 轮，测试集 93 张 mAP50 0.8717、mAP50-95 0.8083（rotten 仅 3 张不作能力结论）；现行训练脚本见 `Banana_Ripeness/train_expanded.py`，详见根 README 与 [项目文档/数据扩增说明.md](../项目文档/数据扩增说明.md)。
+
 ## 三个脚本
 
 | 脚本 | 作用 |

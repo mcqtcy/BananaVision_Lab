@@ -1,10 +1,13 @@
 // 端侧推理：微信小程序 AI 推理能力 wx.createInferenceSession（基础库 2.30.0+），模型 ONNX 直接在本机跑，不依赖服务器。
-// 模型输入 images [1,3,640,640]，输出 output0 [1,8,8400]（4 个 cx,cy,w,h + 4 类置信度），与 Serve_API/main.py 的预处理/后处理一致。
-const SIZE = 640;
+// 当前模型为 923 张重训后的 YOLOv8n：输入 images [1,3,416,416]，输出 output0 [1,8,3549]
+// （4 个 cx,cy,w,h + 4 类置信度；416/8=52, 26, 13 → 52²+26²+13²=3549），与 Serve_API/main.py 一致。
+const SIZE = 416;
 const CONF = 0.25;
 const IOU = 0.45;
 const CLASS_NAMES = ['unripe', 'ripe', 'overripe', 'rotten'];
 const MODEL_LOCAL = wx.env.USER_DATA_PATH + '/banana_model.onnx';
+const MODEL_VERSION = 'b5c04e9025af';
+const MODEL_VERSION_KEY = 'banana_model_version';
 const DOWNLOAD_TIMEOUT = 30000;
 // 公网兜底地址（开发版预览不校验域名时可用；正式版/体验版需在小程序后台配置 downloadFile 合法域名）
 const MODEL_URLS = [
@@ -12,7 +15,7 @@ const MODEL_URLS = [
   'https://cdn.jsdelivr.net/gh/mcqtcy/BananaVision_Lab@main/Serve_API/model.onnx',
   'https://raw.githubusercontent.com/mcqtcy/BananaVision_Lab/main/Serve_API/model.onnx'
 ];
-const C_LEN = 8 * 8400;
+const C_LEN = 8 * 3549;
 
 function createSession(modelPath) {
   return new Promise((resolve, reject) => {
@@ -83,6 +86,22 @@ function hasLocal() {
   });
 }
 
+function getCachedVersion() {
+  try {
+    return wx.getStorageSync(MODEL_VERSION_KEY) || '';
+  } catch (e) {
+    return '';
+  }
+}
+
+function saveCachedVersion() {
+  try {
+    wx.setStorageSync(MODEL_VERSION_KEY, MODEL_VERSION);
+  } catch (e) {
+    // 存版本号失败不影响本次使用，下次启动会重新下载
+  }
+}
+
 // 下载模型到临时文件，再复制/保存到用户目录缓存（12 MB 不能放代码包：单个分包上限 2 MB，预览还会过滤无依赖文件）
 function downloadTo(url) {
   // 先清掉可能存在的旧文件，避免 copyFile 目标已存在或残留半截文件
@@ -123,7 +142,8 @@ function noCache() {
   return e;
 }
 
-// 加载顺序：①本机缓存 banana_model.onnx 直接建 session；②缓存不存在/损坏时才依次从模型地址下载（先局域网 8000，再公网兜底）。
+// 加载顺序：①本机缓存 banana_model.onnx 且版本号匹配时直接建 session；
+// ②缓存不存在/损坏/版本过期时依次从模型地址下载（先局域网 8000，再公网兜底），下载成功后记录 MODEL_VERSION。
 // modelUrls 由页面传入（如 ['http://172.22.196.37:8000/model.onnx']）。
 function load(modelUrls) {
   if (modelUrls) defaultUrls = modelUrls;
@@ -145,7 +165,10 @@ function load(modelUrls) {
         return reject(new Error('模型下载失败：' + (errs.join('；') || '没有可用地址')));
       }
       const url = urls[i++];
-      downloadTo(url).then(createSession).then(resolve, (e) => {
+      downloadTo(url).then(createSession).then((session) => {
+        saveCachedVersion();
+        resolve(session);
+      }, (e) => {
         note(url, e);
         dropLocal().then(next);
       });
@@ -154,6 +177,10 @@ function load(modelUrls) {
 
   sessionPromise = hasLocal().then((ok) => {
     if (!ok) return Promise.reject(noCache());
+    if (getCachedVersion() !== MODEL_VERSION) {
+      note('本机缓存版本过期', new Error('需要更新到 ' + MODEL_VERSION));
+      return Promise.reject(noCache());
+    }
     return createSession(MODEL_LOCAL).catch((e) => {
       note('本机缓存加载失败', e);
       return dropLocal().then(() => Promise.reject(noCache()));
@@ -172,7 +199,7 @@ function reset() {
   sessionPromise = null;
 }
 
-// 缩放（bilinear）、贴到 640×640 的 #727272 灰底、转 NCHW float32（/255）
+// 缩放（bilinear）、贴到 416×416 的 #727272 灰底、转 NCHW float32（/255）
 function preprocess(imagePath, imgW, imgH) {
   return new Promise((resolve, reject) => {
     const canvas = wx.createOffscreenCanvas({ type: '2d', width: SIZE, height: SIZE });
@@ -220,12 +247,12 @@ function round1(v) {
   return Math.round(v * 10) / 10;
 }
 
-// (1, 8, 8400) -> 原图坐标的检测框列表（先按置信度筛，再逐类 NMS，与后端逻辑一致）
+// (1, 8, N) -> 原图坐标的检测框列表（先按置信度筛，再逐类 NMS，与后端逻辑一致）；N 由输出长度动态得到
 function postprocess(out, scale, padX, padY, origW, origH, confThr, iouThr) {
   const thr = confThr === undefined ? CONF : confThr;
   const iouThreshold = iouThr === undefined ? IOU : iouThr;
-  const N = 8400;
   const C = 8;
+  const N = Math.floor(out.length / C);
   const cand = [];
   for (let i = 0; i < N; i++) {
     let best = -1;
@@ -302,5 +329,6 @@ module.exports = {
   IOU,
   CLASS_NAMES,
   MODEL_URLS,
-  MODEL_LOCAL
+  MODEL_LOCAL,
+  MODEL_VERSION
 };

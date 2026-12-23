@@ -1,0 +1,18 @@
+{
+  "model_version": "b5c04e9025af",
+  "sha256": "b5c04e9025afb15076781b10b0d5efb7814ebf0502c093eedafeedcd9c4e60f5",
+  "size_bytes": 12143749,
+  "size_mb": 12.14,
+  "input_size": 416,
+  "anchors": 3549,
+  "classes": {
+    "0": "unripe",
+    "1": "ripe",
+    "2": "overripe",
+    "3": "rotten"
+  },
+  "weights": "Banana_Ripeness/runs/banana/weights/best.pt",
+  "weights_sha256": "65eccfbe896d934709d4ce6008753f536746b9b19a747b0a1cbcf05f6a888950",
+  "exported_at": "2026-12-23 12:01:54",
+  "simplify": false
+}
