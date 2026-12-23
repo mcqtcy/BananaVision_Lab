@@ -35,7 +35,7 @@ AutoLabel_Tool/
 └── 启动.bat
 ```
 
-默认加载 `../Banana_Ripeness/dataset/train/images`（96 张，4 类：unripe / ripe / overripe / rotten，每类 24 张）；也可在界面里选择其他目录。
+默认加载 `../Banana_Ripeness/dataset/train/images`（737 张，4 类：unripe / ripe / overripe / rotten，含 104 张自采与 819 张公开扩增图）；也可在界面里选择其他目录。
 
 ## 质检规则与默认阈值
 

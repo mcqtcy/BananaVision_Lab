@@ -133,9 +133,16 @@ def stage_clean(images, rows):
 
 def stage_load(images, rows, crawl_rows):
     if DB_PATH.exists():
-        DB_PATH.unlink()
+        try:
+            DB_PATH.unlink()
+        except PermissionError:
+            pass
     con = sqlite3.connect(str(DB_PATH))
+    con.execute("PRAGMA journal_mode=MEMORY")
     con.executescript("""
+        DROP TABLE IF EXISTS boxes;
+        DROP TABLE IF EXISTS images;
+        DROP TABLE IF EXISTS crawl_products;
         CREATE TABLE images(id INTEGER PRIMARY KEY, split TEXT NOT NULL, name TEXT NOT NULL,
                             UNIQUE(split, name));
         CREATE TABLE boxes(id INTEGER PRIMARY KEY, image_id INTEGER NOT NULL REFERENCES images(id),

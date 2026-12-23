@@ -6,9 +6,12 @@ __pycache__/
 *.bak
 train_log*.txt
 *.log
+data_local.yaml
 .DS_Store
 output/*.html
 runs/banana/weights/last.pt
+Banana_Ripeness/runs/banana/weights/last.pt
+*.cache
 
 # java service build output
 out/

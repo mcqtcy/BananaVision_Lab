@@ -152,6 +152,6 @@ REAL = PROJECT / "Banana_Ripeness" / "dataset"
 @pytest.mark.skipif(not REAL.exists(), reason="真实数据集不在本机")
 def test_audit_real_dataset_baseline():
     r = la.audit(str(REAL), 0.01, 0.92, 0.85, num_classes=4)
-    assert r["total"]["img"] == 104
+    assert r["total"]["img"] == 923
     assert r["total"]["bad_img"] == 8           # 0.92 阈值下 8 张超大框
     assert r["total"]["box"] == r["total"]["img"]  # 每图一框

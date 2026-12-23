@@ -1,6 +1,6 @@
-{"ts": "2026-12-19 17:57:52", "stage": "采集", "ok": true, "elapsed_ms": 53.7, "summary": "图片 104 张、标注行 104 条、爬虫行 0 条", "detail": {"images": 104, "rows": 104, "crawl_rows": 0}}
-{"ts": "2026-12-19 17:57:52", "stage": "清洗", "ok": true, "elapsed_ms": 0.18, "summary": "质检问题 8 条，涉及 8 张图", "detail": {"issues": 8, "bad_images": 8}}
-{"ts": "2026-12-19 17:57:52", "stage": "入库", "ok": true, "elapsed_ms": 76.61, "summary": "写入 pipeline.db：images/boxes/crawl_products", "detail": {"db": "C:\\Users\\j\\Desktop\\实习\\项目\\BananaVision_Lab\\分析\\流水线\\pipeline.db"}}
-{"ts": "2026-12-19 17:57:52", "stage": "指标", "ok": true, "elapsed_ms": 2.72, "summary": "7 组 SQL 产出 47 条指标证据", "detail": {"evidence_count": 47}}
-{"ts": "2026-12-19 17:57:52", "stage": "日报", "ok": true, "elapsed_ms": 1.75, "summary": "生成 日报.md（966 字符）", "detail": {}}
-{"ts": "2026-12-19 17:57:52", "stage": "核数", "ok": true, "elapsed_ms": 0.19, "summary": "核对 49 个数字，全部有出处", "detail": {"checked": 49, "unsupported": []}}
+{"ts": "2026-12-23 10:36:02", "stage": "采集", "ok": true, "elapsed_ms": 621.03, "summary": "图片 923 张、标注行 923 条、爬虫行 0 条", "detail": {"images": 923, "rows": 923, "crawl_rows": 0}}
+{"ts": "2026-12-23 10:36:02", "stage": "清洗", "ok": true, "elapsed_ms": 1.31, "summary": "质检问题 8 条，涉及 8 张图", "detail": {"issues": 8, "bad_images": 8}}
+{"ts": "2026-12-23 10:36:02", "stage": "入库", "ok": true, "elapsed_ms": 19.05, "summary": "写入 pipeline.db：images/boxes/crawl_products", "detail": {"db": "C:\\Users\\j\\Desktop\\实习\\项目\\BananaVision_Lab\\分析\\流水线\\pipeline.db"}}
+{"ts": "2026-12-23 10:36:02", "stage": "指标", "ok": true, "elapsed_ms": 5.28, "summary": "7 组 SQL 产出 47 条指标证据", "detail": {"evidence_count": 47}}
+{"ts": "2026-12-23 10:36:02", "stage": "日报", "ok": true, "elapsed_ms": 0.89, "summary": "生成 日报.md（974 字符）", "detail": {}}
+{"ts": "2026-12-23 10:36:02", "stage": "核数", "ok": true, "elapsed_ms": 0.21, "summary": "核对 49 个数字，全部有出处", "detail": {"checked": 49, "unsupported": []}}

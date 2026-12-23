@@ -2,9 +2,9 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
-> **English TL;DR** — A 104-image, four-class banana-ripeness dataset and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 104 images in ~0.8s, the blind-spot audit injects 9 defect types on all 96 clean images (4 in-bound semantic/position types are missed 100% of the time), an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 49 offline unit tests pass and 15 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
+> **English TL;DR** — A 923-image, four-class banana-ripeness dataset (104 self-collected + 819 public BananaImageBD images under CC BY 4.0, auto-boxed and spot-checked) and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 923 images in a few seconds, the blind-spot audit injects 9 defect types on all 915 clean images (4 in-bound semantic/position types are missed 100% of the time), an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 49 offline unit tests pass and 15 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
 
-数据集为 104 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。数据量小，工作重点放在各环节的问题定位：质检默认阈值在 104 张里报出 24 张"有问题"，多数标注本身准确；测试集仅 4 张，指标波动较大。
+数据集为 923 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。原始 104 张自采图之外，2026-12-23 引入 Mendeley BananaImageBD 公开检测集 819 张（CC BY 4.0，自动框 + 抽查，见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md)），重新分层划为 train 737 / valid 93 / test 93。`rotten` 仍只有 26 张，类别不均衡和自动框误差在 README 与扩增说明里都写明。
 
 推理接口提供 Python 与 Java 两个版本，用于比较同一份接口契约在两种技术栈下的差异，边界说明见 [项目文档/接口契约.md](项目文档/接口契约.md)。
 
@@ -29,7 +29,7 @@
 | 目录 | 内容 | 语言 |
 |---|---|---|
 | `AutoLabel_Tool/` | 半自动标注工具：模型预标注 + 人工复核 + 6 条质检规则 + COCO/CSV/HTML 导出 | Python |
-| `Banana_Ripeness/` | 数据集（104 张，4 类，每图 1 个目标）和训练脚本 | Python |
+| `Banana_Ripeness/` | 数据集（923 张：104 自采 + 819 公开，4 类，每图 1 个目标）和训练脚本 | Python |
 | `Train_Pipeline/` | 评估（逐类 AP、PR 曲线、混淆矩阵）、ONNX 导出 | Python |
 | `Serve_API/` | 推理服务，FastAPI + ONNX Runtime | Python |
 | `Serve_API_Java/` | 同一接口的 Java 版，用 `com.sun.net.httpserver`，不带第三方依赖 | Java |
@@ -81,13 +81,33 @@ Windows 下也可以直接双击 `Serve_API_Java/build+start.bat`。
 
 ## 数据与结果
 
-- 104 张图，unripe / ripe / overripe / rotten 各 26 张，标注框 104 个（每张一个目标）；
-- CPU 训练 50 轮，验证集（4 张）mAP50 = 0.995；
-- 测试集（4 张）mAP50 = 0.622，`rotten` 类 AP50 = 0。
+- 923 张图：104 张自采（四类各 26）+ 819 张 Mendeley BananaImageBD 公开图（Green 212、Semi-ripe 204、Ripe 200、Overripe 203，CC BY 4.0，自动框 + 抽查）；
+- 映射后类别：unripe 442 / ripe 226 / overripe 229 / rotten 26；`rotten` 仍只有 26 张，测试集 3 张，该类的单次结果波动大；
+- 分层划分（seed=42）：train 737 / valid 93 / test 93；
+- 划分经 `tools/split_audit.py` 核验：923 张 md5 全唯一、跨子集重复 0 张、图/标一一对应、每图 1 个框，问题 0 项；报告见 `项目文档/数据集划分审计报告.md`；
+- 自动框的边界、映射折中与来源详见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md) 与 `Banana_Ripeness/dataset_manifest.csv`。
 
-后两个数仅作参考。测试集 4 张，随机性大，`rotten` 类在验证集与测试集上结果差异明显，该波动不能归因于模型能力。
+### 扩增数据训练结果（2026-12-23，CPU）
 
-划分本身经 `tools/split_audit.py` 核验：96/4/4，104 张图 md5 全唯一、跨子集重复 0 张，图与标注一一对应，每子集 4 类齐全，每图恰好 1 个框。自测用内置坏样例验证五条规则（图无标注、标注无图、跨子集重复、类别 id 越界、类别缺子集）均能触发。报告见 `项目文档/数据集划分审计报告.md`。该方法检查数据集结构，不判断标注框是否贴合物体。
+YOLOv8n，imgsz=416、batch=16、seed=42；计划 15 轮，实际跑到第 10 轮停止（第 9–10 轮验证集 mAP 已持平），取 `runs/banana/weights/best.pt` 在 93 张测试集上评估：
+
+| 指标 | 值 |
+|---|---:|
+| Precision | 0.7774 |
+| Recall | 0.9123 |
+| mAP50 | 0.8840 |
+| mAP50-95 | 0.7704 |
+
+| 类别 | 测试张数 | AP50 | AP50-95 |
+|---|---:|---:|---:|
+| unripe | 44 | 0.9698 | 0.8833 |
+| ripe | 23 | 0.9479 | 0.8082 |
+| overripe | 23 | 0.8981 | 0.8082 |
+| rotten | 3 | 0.7200 | 0.5820 |
+
+`rotten` 测试集只有 3 张，AP50 0.72 只能当参考；训练/评估的完整数据与边界见 [Train_Pipeline/output/expanded_test_report.md](Train_Pipeline/output/expanded_test_report.md)。复现命令：`python Banana_Ripeness/train_expanded.py`（脚本会自动生成 `data_local.yaml`，写绝对路径以绕开 Ultralytics 对相对 `path` 的解析问题）。
+
+> 旧版 104 张（96/4/4）的 50 轮训练与 5 折评估结果保留在下方“多折重复评估”一节作历史记录；那批数字对应的测试集 4 张，不能与扩增后的 93 张测试集直接对比。
 
 ## 用到的库
 
@@ -97,21 +117,21 @@ Python 3.10+（本机 Python 3.14 实测；依赖清单见根目录 `requirement
 
 `tools/qc_blindspot.py` 回答一个问题：这 6 条规则到底查不出什么？做法不是列清单，而是往干净标注里**注入已知缺陷**再跑规则（纯标准库，不改原始数据）。
 
-- 先按 `max_area=0.92` 跑基线：104 张里 8 张超大框被报出，**排除这 8 张**，只用其余 96 张干净图做注入；
-- 9 类缺陷各注入 96 次（改第一个框）：类别互换、框小幅偏移 0.03、框大幅偏移、框缩小一半（宽高 ×0.5）、整图漏标、坐标越界、缩成噪点框（0.008）、放大到满屏（0.98）、重复标一个框；
+- 先按 `max_area=0.92` 跑基线：923 张里 8 张超大框被报出（全部来自原 104 张旧标注），**排除这 8 张**，只用其余 915 张干净图做注入；
+- 9 类缺陷各注入 915 次（改第一个框）：类别互换、框小幅偏移 0.03、框大幅偏移、框缩小一半（宽高 ×0.5）、整图漏标、坐标越界、缩成噪点框（0.008）、放大到满屏（0.98）、重复标一个框；
 - 注入后 `check_boxes` 返回任何问题即算抓出，逐类算检出率；第 6 条「类别不均衡」是全库统计，单列不混入。
 
 | 缺陷类型 | 归类 | 注入 | 抓出 | 检出率 |
 |---|---|---|---|---|
-| 类别互换 | 盲区 | 96 | 0 | 0% |
-| 框小幅偏移 | 盲区 | 96 | 0 | 0% |
-| 框大幅偏移 | 盲区 | 96 | 0 | 0% |
-| 框缩小一半 | 盲区 | 96 | 0 | 0% |
-| 整图漏标 | 硬错误 | 96 | 96 | 100% |
-| 坐标越界 | 硬错误 | 96 | 96 | 100% |
-| 缩成噪点框 | 硬错误 | 96 | 96 | 100% |
-| 放大到满屏 | 硬错误 | 96 | 96 | 100% |
-| 重复标一个框 | 硬错误 | 96 | 96 | 100% |
+| 类别互换 | 盲区 | 915 | 0 | 0% |
+| 框小幅偏移 | 盲区 | 915 | 0 | 0% |
+| 框大幅偏移 | 盲区 | 915 | 0 | 0% |
+| 框缩小一半 | 盲区 | 915 | 0 | 0% |
+| 整图漏标 | 硬错误 | 915 | 915 | 100% |
+| 坐标越界 | 硬错误 | 915 | 915 | 100% |
+| 缩成噪点框 | 硬错误 | 915 | 915 | 100% |
+| 放大到满屏 | 硬错误 | 915 | 915 | 100% |
+| 重复标一个框 | 硬错误 | 915 | 915 | 100% |
 
 结论：6 条规则对格式/几何极端错误（漏标、越界、超小/超大、重复框）全部命中，但对**框得规整、位置/大小/类别却错了**的 4 类语义错误完全无感——这正是规则质检的边界，需要模型预标注交叉比对与分层人工抽检兜底。完整方法与下一步方向见 [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)。
 
@@ -197,6 +217,7 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 - [项目文档/质检规则.md](项目文档/质检规则.md)：6 条质检规则的判据、阈值从 0.80 调到 0.92 的完整过程、这套规则查不出什么
 - [项目文档/项目说明.md](项目文档/项目说明.md)
 - [项目文档/标注规范.md](项目文档/标注规范.md)
+- [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md)：2026-12-23 引入 BananaImageBD 公开数据（819 张、CC BY 4.0）的来源、类别映射、自动框方法、划分与已知短板
 - [项目文档/质检报告.md](项目文档/质检报告.md)：单图标注的 6 条规则与阈值校准过程
 - [项目文档/数据集划分审计报告.md](项目文档/数据集划分审计报告.md)：图/标对应、跨子集 md5 查重、类别分布与框数
 - [项目文档/质检盲区报告.md](项目文档/质检盲区报告.md)：对 96 张干净图逐类注入 9 种缺陷（类别互换、偏移、缩放、漏标、越界、噪点、满屏、重复框等），量化 6 条规则抓得住什么、抓不住什么
@@ -208,7 +229,7 @@ python -m pytest tests/api -v           # 15 passed in 1.75s（13 个测试函�
 - [分析/爬虫/README.md](分析/爬虫/README.md)：公开数据采集脚本，标准库实现，读 robots.txt、限速、UA、超时重试，结果写 SQLite
 - [测试/测试用例.md](测试/测试用例.md)、[测试/缺陷记录.md](测试/缺陷记录.md)、[tests/api/README.md](tests/api/README.md)（接口自动化 15 条）、[测试/postman/README.md](测试/postman/README.md)、[miniprogram/README.md](miniprogram/README.md)（微信小程序）
 
-### 多折重复评估：把「4 张测试集」的单次指标变成均值±标准差（2026-12-19 实测）
+### 多折重复评估：旧 104 张数据集的 5 折历史结果（2026-12-19 实测，勿与扩增后指标混用）
 
 `Train_Pipeline/repeat_eval.py` 把 train(96)+valid(4)+test(4) 共 104 张按类别分层重新分 5 折（每折 4 份训练、1 份留出），逐折训练 YOLOv8n（30 轮、batch 4、imgsz 640、seed 0、CPU）后在留出折上评估 mAP50 / mAP50-95，输出到 `Train_Pipeline/output/repeat_eval_report.md/json`。2026-12-19 晚在 D 盘独立 venv（torch 2.16.0+cpu、torchvision 0.29.2+cpu、ultralytics 8.4.249）真跑完 5 折，全程约 70 分钟：
 
