@@ -7,7 +7,7 @@
 
 被测对象是运行中的服务，不是函数内调用：请求真实经过 FastAPI 路由、multipart 解析、
 Pydantic 校验与 JSONResponse。测试样本同时覆盖原自采 png 与公开集 jpg；letterbox 用例
-把图贴到 1040×520 画布上，校验框坐标被换算回原图尺寸而不是停在 letterbox 输入空间。
+把图贴到 1100×700 画布上，校验框坐标被换算回原图尺寸而不是停在 letterbox 输入空间。
 """
 import io
 import os

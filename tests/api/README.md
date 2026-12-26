@@ -27,7 +27,7 @@ python -m pytest tests/api -v
 | 契约 | `GET /openapi.json` | `/predict` 为 multipart、`file` 字段 required 且为 binary，声明 422 |
 | 正常推理 | `POST /predict`（image/png） | 200，`image_size` 与真实图一致，`num_detections==len(detections)`，类别/置信度/框合理且按置信度降序 |
 | 正常推理 | `POST /predict`（octet-stream） | 200，与 image/png 同样出框 |
-| 坐标还原 | 1040×520 画布贴 320×320 香蕉图 | `image_size=[1040,520]`；框与贴图区 IoU>0.6 且坐标超出原图 416 的边（证明 letterbox 的缩放与 padding 被还原回原图） |
+| 坐标还原 | 1100×700 画布贴 360×360 香蕉图 | `image_size=[1100,700]`；框与「单图推理框换算到画布」的预期框 IoU>0.7 且坐标超出原图 416 的边（证明 letterbox 的缩放与 padding 被还原回原图） |
 | 异常 | Content-Type = `text/plain` / `application/json` | 415，`error` 提示只支持图片上传 |
 | 异常 | 非图片字节（image/png、octet-stream） | 400，`{"error": "图片无法解析"}` |
 | 异常 | 0 字节文件 | 400，同上 |
