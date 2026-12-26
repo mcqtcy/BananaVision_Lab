@@ -9,7 +9,7 @@
 | GET | `/` | 使用说明 |
 | GET | `/health` | 健康检查：推理后端、模型路径、模型版本 `model_version`、输入尺寸 `input_size`、模型大小与类别表 |
 | GET | `/model/version` | 当前模型版本（`model_version`、`sha256`、`input_size`、`size_bytes`、`backend`），用于确认端侧缓存是否过期 |
-| GET | `/model.onnx` | 下载端侧 ONNX 模型（约 12.1 MB，416×416 输入，版本 `b5c04e9025af`），带 `ETag` / `X-Model-Version`，小程序首次打开时缓存到本机、之后离线推理 |
+| GET | `/model.onnx` | 下载端侧 ONNX 模型（约 12.65 MB，416×416 输入，版本 `716ba4dd2655`），带 `ETag` / `X-Model-Version`，小程序首次打开时缓存到本机、之后离线推理 |
 | POST | `/predict` | 上传图片（`multipart/form-data`，字段名 `file`），返回 JSON 检测结果（含 `model_version`） |
 
 ## 启动
@@ -38,11 +38,11 @@ python manual_client.py
   "filename": "sample.png",
   "image_size": [416, 416],
   "backend": "onnxruntime",
-  "model_version": "b5c04e9025af",
+  "model_version": "716ba4dd2655",
   "num_detections": 1,
   "detections": [
-    {"class_id": 0, "class_name": "unripe", "confidence": 0.8877,
-     "bbox_xyxy": [0.0, 3.7, 416.0, 371.0]}
+    {"class_id": 0, "class_name": "unripe", "confidence": 0.9294,
+     "bbox_xyxy": [1.0, 0.0, 416.0, 356.0]}
   ],
   "inference_ms": 20.1
 }

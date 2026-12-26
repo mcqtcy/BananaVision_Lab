@@ -1,8 +1,8 @@
 {
-  "model_version": "b5c04e9025af",
-  "sha256": "b5c04e9025afb15076781b10b0d5efb7814ebf0502c093eedafeedcd9c4e60f5",
-  "size_bytes": 12143749,
-  "size_mb": 12.14,
+  "model_version": "716ba4dd2655",
+  "sha256": "716ba4dd2655925d36beca8d81a6c272260faf6b453561323b29194c83fe9bc9",
+  "size_bytes": 12652224,
+  "size_mb": 12.65,
   "input_size": 416,
   "anchors": 3549,
   "classes": {
@@ -12,7 +12,7 @@
     "3": "rotten"
   },
   "weights": "Banana_Ripeness/runs/banana/weights/best.pt",
-  "weights_sha256": "65eccfbe896d934709d4ce6008753f536746b9b19a747b0a1cbcf05f6a888950",
-  "exported_at": "2026-12-23 12:01:54",
+  "weights_sha256": "ed8e2cd40f41eca72a572ab90b5259e6e4f78d9fc67baf92b3934a8048be0b16",
+  "exported_at": "2026-12-26 23:56:18",
   "simplify": false
 }

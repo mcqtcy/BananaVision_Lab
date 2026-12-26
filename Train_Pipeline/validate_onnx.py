@@ -63,10 +63,10 @@ def onnx_predict(sess, img, size):
         if confs[i] < CONF:
             continue
         cx, cy, w, h = xywh[i]
-        x1 = max(0.0, (cx - w / 2 - px) / scale)
-        y1 = max(0.0, (cy - h / 2 - py) / scale)
-        x2 = min(float(ow), (cx + w / 2 - px) / scale)
-        y2 = min(float(oh), (cy + h / 2 - py) / scale)
+        x1 = float(max(0.0, (cx - w / 2 - px) / scale))
+        y1 = float(max(0.0, (cy - h / 2 - py) / scale))
+        x2 = float(min(float(ow), (cx + w / 2 - px) / scale))
+        y2 = float(min(float(oh), (cy + h / 2 - py) / scale))
         cands.append((int(cls_ids[i]), float(confs[i]), [x1, y1, x2, y2]))
     cands.sort(key=lambda t: -t[1])
     kept = []

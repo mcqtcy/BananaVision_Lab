@@ -1,7 +1,7 @@
 # 香蕉成熟度检测 · 微信小程序
 
 **端侧推理**：选图 / 拍照后在手机本机用微信小程序 AI 推理能力（`wx.createInferenceSession`）跑 YOLOv8n ONNX 模型。
-模型（约 12.1 MB）**不放代码包**：首次打开时下载一次到本机缓存（`wx.env.USER_DATA_PATH/banana_model.onnx`），之后直接读本地文件，**离线可用、不再连服务器**；`utils/detector.js` 的 `MODEL_VERSION`（当前 `b5c04e9025af`，与 `Serve_API/model_meta.json` 一致）不匹配时会自动重新下载。
+模型（约 12.65 MB）**不放代码包**：首次打开时下载一次到本机缓存（`wx.env.USER_DATA_PATH/banana_model.onnx`），之后直接读本地文件，**离线可用、不再连服务器**；`utils/detector.js` 的 `MODEL_VERSION`（当前 `716ba4dd2655`，与 `Serve_API/model_meta.json` 一致）不匹配时会自动重新下载。
 
 纯原生小程序（WXML / WXSS / JS），无第三方依赖，不需要 npm 构建。
 
@@ -21,7 +21,7 @@ miniprogram/
 
 ## 模型从哪来（为什么不放包里）
 
-- 小程序官方限制：**单个分包 / 主包不能超过 2 MB**（开 `bigPackageSizeSupport` 预览上限也只放宽到 4 MB）；12.1 MB 的 ONNX 放不进分包。
+- 小程序官方限制：**单个分包 / 主包不能超过 2 MB**（开 `bigPackageSizeSupport` 预览上限也只放宽到 4 MB）；12.65 MB 的 ONNX 放不进分包。
 - 开发者工具默认 `ignoreDevUnusedFiles: true`（预览 / 真机调试过滤无依赖文件），没人静态引用的 `.onnx` 在预览包里还会被直接过滤掉，真机就报 `no such file or directory`。
 - 因此按官方推荐做法：把模型放服务器，首次打开 `wx.downloadFile` 下载到 `USER_DATA_PATH`，`wx.createInferenceSession` 只接受**本地文件系统路径**。
 
@@ -62,7 +62,7 @@ miniprogram/
 3. 后处理：4 类置信度取最大且 ≥ 0.25，去 letterbox、裁到原图，逐类 NMS（IoU 0.45），按置信度降序。
 4. `canvas type="2d"`：按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕），下方列明细并显示推理耗时。
 
-JS 后处理已用 `images/sample.png` 的模型输出与后端接口对照：新模型（版本 `b5c04e9025af`）两边都是 `unripe 0.8877，bbox [0.0, 3.7, 416.0, 371.0]`。
+JS 后处理逻辑沿用上一版与后端对照过的实现；后端用新模型（版本 `716ba4dd2655`）实测 `images/sample.png` 输出为 `unripe 0.9294，bbox [1.0, 0.0, 416.0, 356.0]`。本轮换模型后未在微信开发者工具重跑端侧推理对照。
 
 ## 可选：远程服务（降级模式）
 

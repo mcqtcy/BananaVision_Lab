@@ -1,33 +1,33 @@
 {
   "weights": "Banana_Ripeness\\runs\\banana\\weights\\best.pt",
   "split": "test",
-  "map50": 0.8717,
-  "map50_95": 0.8083,
+  "map50": 0.9298,
+  "map50_95": 0.8176,
   "per_class": {
     "unripe": {
-      "ap50": 0.9518,
-      "ap50_95": 0.9275,
-      "precision": 0.9751,
-      "recall": 0.8894
+      "ap50": 0.9143,
+      "ap50_95": 0.8651,
+      "precision": 0.9479,
+      "recall": 0.9318
     },
     "ripe": {
-      "ap50": 0.9115,
-      "ap50_95": 0.8414,
-      "precision": 0.8414,
-      "recall": 0.8261
+      "ap50": 0.9205,
+      "ap50_95": 0.821,
+      "precision": 0.9074,
+      "recall": 0.853
     },
     "overripe": {
-      "ap50": 0.8912,
-      "ap50_95": 0.8311,
-      "precision": 0.9078,
-      "recall": 0.8562
+      "ap50": 0.8844,
+      "ap50_95": 0.8348,
+      "precision": 0.8772,
+      "recall": 0.913
     },
     "rotten": {
-      "ap50": 0.7323,
-      "ap50_95": 0.633,
-      "precision": 0.8363,
-      "recall": 0.6667
+      "ap50": 1.0,
+      "ap50_95": 0.7495,
+      "precision": 0.929,
+      "recall": 1.0
     }
   },
-  "cost_sec": 29.1
+  "cost_sec": 14.5
 }

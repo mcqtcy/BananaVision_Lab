@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""近重复分组重划：把缩略图几乎相同的图片放进同一个 split，避免 train/valid/test 泄漏。
-
+"""近重复 + 水平镜像分组重划：把缩略图几乎相同或互为水平镜像的图片放进同一个 split。
+ 
 背景：公开集 BananaImageBD 里有连拍/同果不同照片，MD5 不同但内容几乎一样；
-原随机分层划分把它们拆到了 train 和 test/valid。这里用 32×32 RGB 缩略图的平均绝对差
-(MAD) <= threshold 建立近重复组，把跨组的成员统一收回 train，再从 train 里按类别随机
-挑同样数量的「单例图」补到 valid/test，保持原 737/93/93 的划分与逐类数量不变。
+原随机分层划分把它们拆到了 train 和 test/valid。近重复审计只看 32×32 MAD，对水平翻转不敏感，
+所以另用 64×64 RGB 原图与水平翻转图的 MAD <= mirror_threshold 找镜像对；两类边一起做并查集分组，
+跨 split 的整组收回 train，再从 train 的「单例图」里按类别随机补到 valid/test，
+保持原 737/93/93 的划分与逐类数量不变。
 
 用法：
-    python tools/regroup_split.py            # 默认阈值 3.0
+    python tools/regroup_split.py            # 近重复阈值 3.0 + 水平镜像阈值 3.2
     python tools/regroup_split.py --dry-run  # 只看会怎么动，不移动文件
 """
 from __future__ import annotations
@@ -33,6 +34,7 @@ def main():
     ap.add_argument("--dataset", default=str(PROJECT / "Banana_Ripeness" / "dataset"))
     ap.add_argument("--manifest", default=str(PROJECT / "Banana_Ripeness" / "dataset_manifest.csv"))
     ap.add_argument("--threshold", type=float, default=3.0)
+    ap.add_argument("--mirror-threshold", type=float, default=3.2)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -75,6 +77,23 @@ def main():
             union(i, i + 1 + int(off))
             edge_count += 1
 
+    # 2b) 水平镜像边：64×64 RGB 原图与水平翻转图的 MAD <= mirror_threshold
+    thumbs64 = []
+    for r in rows:
+        with Image.open(dataset / r["image"]) as im:
+            thumbs64.append(np.asarray(im.convert("RGB").resize((64, 64), Image.BILINEAR), dtype=np.float32).reshape(-1))
+    X64 = np.stack(thumbs64)
+    F64 = np.stack([x.reshape(64, 64, 3)[:, ::-1, :].reshape(-1) for x in X64])
+    mirror_edges = 0
+    mirror_pair_list = []
+    for i in range(n):
+        diff = np.abs(X64[i + 1:] - F64[i]).mean(axis=1)
+        for off in np.where(diff <= args.mirror_threshold)[0]:
+            j = i + 1 + int(off)
+            union(i, j)
+            mirror_edges += 1
+            mirror_pair_list.append((i, j))
+
     comps = defaultdict(list)
     for i in range(n):
         comps[find(i)].append(i)
@@ -116,9 +135,9 @@ def main():
                 moved.append((i, sp))
                 new_split[i] = sp
 
-    # 5) 校验：无任何近重复组跨 split；每个 split/class 数量与原来一致
+    # 5) 校验：无任何近重复/镜像组跨 split；每个 split/class 数量与原来一致
     for gi, g in enumerate(multi):
-        assert len({new_split[i] for i in g}) == 1, f"近重复组 {gi} 仍跨 split"
+        assert len({new_split[i] for i in g}) == 1, f"分组 {gi} 仍跨 split"
     for sp in SPLITS:
         for cls in CLASS_NAMES:
             got = sum(1 for i in range(n) if new_split[i] == sp and rows[i]["class_id"] == cls)
@@ -132,13 +151,13 @@ def main():
                 "class_name": r["class_name"],
                 "from": old,
                 "to": new,
-                "reason": "近重复组统一" if i in group_of else "补齐 valid/test 类别数量",
+                "reason": "近重复/水平镜像组统一" if i in group_of else "补齐 valid/test 类别数量",
                 "group": group_of.get(i),
             })
     for i, sp in moved:
         assert new_split[i] == sp
 
-    print(f"图片 {n} 张 | 阈值 MAD<={args.threshold} | 近重复组 {len(multi)} 组 / {sum(len(g) for g in multi)} 张 | 跨 split 变动 {len(changes)} 张")
+    print(f"图片 {n} 张 | 近重复阈值 MAD<={args.threshold} | 水平镜像阈值 MAD<={args.mirror_threshold}（{mirror_edges} 对） | 分组 {len(multi)} 组 / {sum(len(g) for g in multi)} 张 | 跨 split 变动 {len(changes)} 张")
     for g in multi:
         tag = "跨split" if len({old_split[i] for i in g}) > 1 else "同split"
         print(" ", tag, [f"{rows[i]['image'].split('/')[-1]}({old_split[i]})" for i in g])
@@ -172,8 +191,13 @@ def main():
         writer.writerows(rows)
 
     log_path = PROJECT / "项目文档" / "近重复分组变更.json"
-    log_path.write_text(json.dumps({"threshold": args.threshold, "groups": len(multi), "changes": changes},
-                                   ensure_ascii=False, indent=2), encoding="utf-8")
+    log_path.write_text(json.dumps({
+        "threshold": args.threshold,
+        "mirror_threshold": args.mirror_threshold,
+        "mirror_pairs": mirror_edges,
+        "groups": len(multi),
+        "changes": changes,
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
     for sp in SPLITS:
         counter = Counter(r["class_name"] for r in rows if r["split"] == sp)
         print(f"  {sp}: total={sum(counter.values())} " + " ".join(f"{CLASS_NAMES[c]}={counter[CLASS_NAMES[c]]}" for c in sorted(CLASS_NAMES)))

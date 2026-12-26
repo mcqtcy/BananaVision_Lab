@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/mcqtcy/BananaVision_Lab/actions/workflows/ci.yml/badge.svg)
 
-> **English TL;DR** — A 923-image, four-class banana-ripeness dataset (104 self-collected + 819 public BananaImageBD images under CC BY 4.0, auto-boxed and spot-checked) and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 923 images in a few seconds, the blind-spot audit injects 9 defect types on all 923 clean images (4 in-bound semantic/position types are missed 100% of the time), the new 416×416 ONNX model (version `b5c04e9025af`) matches PyTorch at 100% class agreement (box IoU 0.9991) and the 923-image model lifts mAP50 on the 77-image public test subset from 0.0303 (104-image model) to 0.9518, an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 49 offline unit tests pass and 17 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
+> **English TL;DR** — A 923-image, four-class banana-ripeness dataset (104 self-collected + 819 public BananaImageBD images under CC BY 4.0, auto-boxed and spot-checked) and an end-to-end workflow: semi-automatic labeling (YOLOv8 pre-label + human review), six rule-based QC checks as a CLI, a defect-injection audit that measures the rules' blind spots, SQLite analytics, YOLOv8 training, and FastAPI / Java 21 inference services. The QC CLI scans all 923 images in a few seconds, the blind-spot audit injects 9 defect types on all 923 clean images (4 in-bound semantic/position types are missed 100% of the time), the new 416×416 ONNX model (version `716ba4dd2655`) matches PyTorch at 100% class agreement (box IoU 0.9994) and the 923-image model lifts mAP50 on the 77-image public test subset from 0.0303 (104-image model) to 0.9518, an LLM case generator drafts API test cases from the interface contract with schema/coverage/conflict checks (12/12 valid, but 3 expected-status conflicts caught vs. manual cases), 49 offline unit tests pass and 17 interface tests run against the live service (Postman collection included); CI runs on push and weekly.
 
 数据集为 923 张香蕉照片，四类标框，链路覆盖标注、质检、训练与接口部署。原始 104 张自采图之外，2026-12-23 引入 Mendeley BananaImageBD 公开检测集 819 张（CC BY 4.0，自动框 + 抽查，见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md)），按类别分层且近重复组内同 split 划为 train 737 / valid 93 / test 93。`rotten` 仍只有 26 张，类别不均衡和自动框误差在 README 与扩增说明里都写明。
 
@@ -84,35 +84,36 @@ Windows 下也可以直接双击 `Serve_API_Java/build+start.bat`。
 - 923 张图：104 张自采（四类各 26）+ 819 张 Mendeley BananaImageBD 公开图（Green 212、Semi-ripe 204、Ripe 200、Overripe 203，CC BY 4.0，自动框 + 抽查）；
 - 映射后类别：unripe 442 / ripe 226 / overripe 229 / rotten 26；`rotten` 仍只有 26 张，测试集 3 张，该类的单次结果波动大；
 - 分层且近重复组内不跨 split 划分：train 737 / valid 93 / test 93；
-- 近重复审计（32×32 RGB MAD，阈值 3.2）：全库 16 组 / 33 张；原随机划分有 8 个跨 split 组（16 张图），重划后该口径下跨 split 近重复组 0、最小跨 split MAD 3.5，逐类数量不变，报告见 `项目文档/近重复审计报告.md`；**已知问题（待修）**：审计脚本只看 32×32 MAD、对水平翻转不敏感，另用 64×64 RGB 原图加水平翻转哈希复算仍查出 14 对精确水平镜像跨 split（test↔train 8 对、valid↔train 6 对），test 93 张中 8 张受污染，测试集 mAP 有乐观偏差；
+- 近重复审计（32×32 RGB MAD，阈值 3.2）：全库 16 组 / 33 张；原随机划分有 8 个跨 split 组（16 张图），重划后该口径下跨 split 近重复组 0、最小跨 split MAD 3.5，逐类数量不变，报告见 `项目文档/近重复审计报告.md`；
+- 水平镜像审计（64×64 RGB 原图与水平翻转图 MAD ≤ 3.2）：全库 32 对精确水平镜像（32 组）；修复前有 14 对跨 split（valid 6、test 8）。`tools/regroup_split.py` 把镜像边并入近重复分组重划后，32 对全部同 split、跨 split 0 对 0 组，train/valid/test 仍为 737/93/93 且逐类数量不变；`tools/mirror_audit.py` 可复查，报告见 `项目文档/水平镜像审计报告.md`；
 - 原 104 张 8 个超大框已修（6 个整图框收紧、2 个贴边特写保留 94.2% 面积），`--max-area 0.95` 下 923/923 通过（100%）；
 - 自动框在 104 张人工复核框上的压力测试：IoU 均值 0.6204、中位数 0.6698，≥0.7 为 38/104；只作自动框 + 抽查，不当作复杂背景通用标注器，报告见 `项目文档/自动框验证报告.md`；
 - 划分经 `tools/split_audit.py` 核验：923 张 md5 全唯一、跨子集重复 0 张、图/标一一对应、每图 1 个框，问题 0 项；报告见 `项目文档/数据集划分审计报告.md`；
 - 自动框的边界、映射折中与来源详见 [项目文档/数据扩增说明.md](项目文档/数据扩增说明.md) 与 `Banana_Ripeness/dataset_manifest.csv`。
 
-### 扩增数据训练结果（2026-12-23，近重复重划后）
+### 扩增数据训练结果（2026-12-26，水平镜像修复后重训）
 
-YOLOv8n，imgsz=416、batch=16、seed=42、10 轮（CPU 每轮约 100 秒），取 `runs/banana/weights/best.pt` 在新 93 张测试集上评估：
+YOLOv8n，imgsz=416、batch=16、seed=42、10 轮（CPU），取 `runs/banana/weights/best.pt` 在新 93 张测试集上按 `Train_Pipeline/evaluate.py` 同一协议（conf=0.25、IoU=0.45）评估：
 
 | 指标 | 值 |
 |---|---:|
-| Precision | 0.8902 |
-| Recall | 0.8096 |
-| mAP50 | 0.8717 |
-| mAP50-95 | 0.8083 |
+| Precision | 0.9154 |
+| Recall | 0.9245 |
+| mAP50 | 0.9298 |
+| mAP50-95 | 0.8176 |
 
 | 类别 | 测试张数 | AP50 | AP50-95 |
 |---|---:|---:|---:|
-| unripe | 44 | 0.9518 | 0.9275 |
-| ripe | 23 | 0.9115 | 0.8414 |
-| overripe | 23 | 0.8912 | 0.8311 |
-| rotten | 3 | 0.7323 | 0.6330 |
+| unripe | 44 | 0.9143 | 0.8651 |
+| ripe | 23 | 0.9205 | 0.8210 |
+| overripe | 23 | 0.8844 | 0.8348 |
+| rotten | 3 | 1.0000 | 0.7495 |
 
-`rotten` 测试集只有 3 张，AP50 0.73 只能当参考；训练/评估的完整数据与边界见 [Train_Pipeline/output/expanded_test_report.md](Train_Pipeline/output/expanded_test_report.md)。**首轮重划前指标（mAP50 0.8840 / mAP50-95 0.7704）与这组不是同一套测试图，不能直接对比。**
+`rotten` 测试集只有 3 张，AP50 1.0000、AP50-95 0.7495 波动大，只能当参考；训练/评估的完整数据与边界见 [Train_Pipeline/output/expanded_test_report.md](Train_Pipeline/output/expanded_test_report.md)。**这版是先把 14 对水平镜像跨 split 修掉后重训的结果，与 2026-12-23 的 mAP50 0.8717 / mAP50-95 0.8083 不是同一份权重，不能直接对比。** Ultralytics 训练末默认阈值（conf=0.001）下打印的 mAP50 0.9604 / mAP50-95 0.8469 只是另一种口径，本表统一采用 `evaluate.py` 的 conf=0.25、IoU=0.45，两者不混报。
 
-**扩增消融**（同一份 77 张纯公开测试图，旧 104 模型 vs 新 923 模型）：mAP50 0.0303 → 0.9518（+0.9215），mAP50-95 0.0043 → 0.8897（+0.8854）；旧模型在公开白底图上几乎检不出目标，提升来自数据分布覆盖。完整表见 [Train_Pipeline/output/data_expansion_ablation.md](Train_Pipeline/output/data_expansion_ablation.md)。
+**扩增消融**（同一份 77 张纯公开测试图，旧 104 模型 vs 2026-12-23 版 923 模型）：mAP50 0.0303 → 0.9518（+0.9215），mAP50-95 0.0043 → 0.8897（+0.8854）；旧模型在公开白底图上几乎检不出目标，提升来自数据分布覆盖。本轮重训后未重跑消融，数字只作历史参考，完整表见 [Train_Pipeline/output/data_expansion_ablation.md](Train_Pipeline/output/data_expansion_ablation.md)。
 
-**ONNX 导出**：`Serve_API/model.onnx` 已按 416 输入重导（版本 `b5c04e9025af`，12.1 MB，输出 `[1,8,3549]`）；PT 与 ONNX 在 93 张测试图上类别一致 93/93，框 IoU 均值 0.9991、置信度最大差 0.0065。[Train_Pipeline/output/onnx_consistency_report.md](Train_Pipeline/output/onnx_consistency_report.md)
+**ONNX 导出**：`Serve_API/model.onnx` 已按新权重和 416 输入重导（版本 `716ba4dd2655`，12.65 MB，输出 `[1,8,3549]`）；PT 与 ONNX 在 93 张测试图上双方都检出 93/93，类别一致 93/93，第一框 IoU 均值 0.9994、中位数 0.9996、最低 0.9963，置信度绝对差均值 0.0008、最大 0.0139。[Train_Pipeline/output/onnx_consistency_report.md](Train_Pipeline/output/onnx_consistency_report.md)
 
 复现命令：`python Banana_Ripeness/train_expanded.py`（脚本会自动生成 `data_local.yaml`，写绝对路径以绕开 Ultralytics 对相对 `path` 的解析问题）。
 
@@ -207,11 +208,11 @@ python -m pytest tests/api -v           # 17 passed（15 个测试函数，含 2
 
 ## 微信小程序（`miniprogram/`，2026-12-17 补充）
 
-原生小程序（WXML/WXSS/JS，无 npm 依赖），**端侧推理**：用微信小程序 AI 推理能力（`wx.createInferenceSession`）在手机本机跑 YOLOv8n ONNX 模型。模型（约 12.1 MB，版本 `b5c04e9025af`）不放代码包（单个分包上限 2 MB，且预览会过滤无依赖文件），首次打开时经 `GET /model.onnx` 下载到 `USER_DATA_PATH/banana_model.onnx` 缓存，之后直接读本地文件、**离线可用**；版本号不匹配会自动重新下载。
+原生小程序（WXML/WXSS/JS，无 npm 依赖），**端侧推理**：用微信小程序 AI 推理能力（`wx.createInferenceSession`）在手机本机跑 YOLOv8n ONNX 模型。模型（约 12.65 MB，版本 `716ba4dd2655`）不放代码包（单个分包上限 2 MB，且预览会过滤无依赖文件），首次打开时经 `GET /model.onnx` 下载到 `USER_DATA_PATH/banana_model.onnx` 缓存，之后直接读本地文件、**离线可用**；版本号不匹配会自动重新下载。
 
 - 选图 / 拍照（`wx.chooseMedia`）或「用示例图片」（`images/sample.png`，即数据集 `test_001.png`，416×416）；
 - 模型下载顺序：本机缓存（版本号匹配才直接用）→ 页面「服务地址」+ `/model.onnx`（真机用电脑局域网 IP）→ 公网 CDN 兜底（开发版预览不校验域名时）；全部失败会逐条显示 URL 与报错；
-- 前处理：letterbox 到 416×416、`#727272` 灰底、`/255` 归一化、NCHW float32；输出 `output0 [1,8,3549]`，置信度阈值 0.25，逐类 NMS IoU 0.45，坐标按 letterbox 还原（与 `Serve_API/main.py` 一致，JS 后处理与后端对照均为 `unripe 0.8877，bbox [0.0, 3.7, 416.0, 371.0]`）；
+- 前处理：letterbox 到 416×416、`#727272` 灰底、`/255` 归一化、NCHW float32；输出 `output0 [1,8,3549]`，置信度阈值 0.25，逐类 NMS IoU 0.45，坐标按 letterbox 还原（与 `Serve_API/main.py` 一致，后端用新模型实测 `sample.png` 输出为 `unripe 0.9294，bbox [1.0, 0.0, 416.0, 356.0]`（本轮换模型后未在微信开发者工具重跑端侧推理对照））；
 - 用 `canvas type="2d"` 按原图比例画图，再把 `bbox_xyxy` 按 `画布宽 / 原图宽` 还原画框，左上角贴「标签 + 置信度」色条（未熟绿 / 成熟黄 / 过熟橙 / 腐烂棕）；
 - 页面顶部显示本机模型状态（可重试、可进「本机模型说明」页），下方列出每个目标的类别、置信度与框坐标；
 - 保留远程降级模式（页面点「改用远程服务」）：`wx.uploadFile`（`name: 'file'`）上传到 `{apiBase}/predict`；非 200 显示错误条（400 图片无法解析、415 类型不支持、413 超限、422 缺 file、503 服务不可用）。

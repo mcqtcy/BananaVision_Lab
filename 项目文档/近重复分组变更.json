@@ -1,10 +1,11 @@
 {
-  "threshold": 3.2,
-  "groups": 16,
-  "total_changed": 16,
+  "threshold": 3.0,
+  "mirror_threshold": 3.2,
+  "mirror_pairs": 32,
+  "groups": 46,
   "changes": [
     {
-      "image": "pub_green_171.jpg",
+      "image": "pub_green_091.jpg",
       "class_name": "unripe",
       "from": "train",
       "to": "valid",
@@ -12,7 +13,7 @@
       "group": null
     },
     {
-      "image": "pub_semi_124.jpg",
+      "image": "pub_green_157.jpg",
       "class_name": "unripe",
       "from": "train",
       "to": "test",
@@ -20,7 +21,15 @@
       "group": null
     },
     {
-      "image": "pub_ripe_052.jpg",
+      "image": "pub_semi_038.jpg",
+      "class_name": "unripe",
+      "from": "train",
+      "to": "test",
+      "reason": "补齐 valid/test 类别数量",
+      "group": null
+    },
+    {
+      "image": "pub_ripe_006.jpg",
       "class_name": "ripe",
       "from": "train",
       "to": "valid",
@@ -28,7 +37,7 @@
       "group": null
     },
     {
-      "image": "pub_ripe_068.jpg",
+      "image": "pub_ripe_063.jpg",
       "class_name": "ripe",
       "from": "train",
       "to": "test",
@@ -36,7 +45,7 @@
       "group": null
     },
     {
-      "image": "pub_ripe_086.jpg",
+      "image": "pub_ripe_165.jpg",
       "class_name": "ripe",
       "from": "train",
       "to": "valid",
@@ -44,7 +53,7 @@
       "group": null
     },
     {
-      "image": "pub_ripe_120.jpg",
+      "image": "pub_ripe_191.jpg",
       "class_name": "ripe",
       "from": "train",
       "to": "test",
@@ -52,15 +61,23 @@
       "group": null
     },
     {
-      "image": "pub_ripe_164.jpg",
-      "class_name": "ripe",
+      "image": "pub_overripe_034.jpg",
+      "class_name": "overripe",
       "from": "train",
       "to": "test",
       "reason": "补齐 valid/test 类别数量",
       "group": null
     },
     {
-      "image": "pub_overripe_009.jpg",
+      "image": "pub_overripe_065.jpg",
+      "class_name": "overripe",
+      "from": "train",
+      "to": "test",
+      "reason": "补齐 valid/test 类别数量",
+      "group": null
+    },
+    {
+      "image": "pub_overripe_107.jpg",
       "class_name": "overripe",
       "from": "train",
       "to": "valid",
@@ -68,68 +85,148 @@
       "group": null
     },
     {
-      "image": "train_012_b.png",
+      "image": "pub_overripe_108.jpg",
+      "class_name": "overripe",
+      "from": "train",
+      "to": "test",
+      "reason": "补齐 valid/test 类别数量",
+      "group": null
+    },
+    {
+      "image": "test_004.png",
+      "class_name": "rotten",
+      "from": "train",
+      "to": "valid",
+      "reason": "补齐 valid/test 类别数量",
+      "group": null
+    },
+    {
+      "image": "train_075_b.png",
+      "class_name": "rotten",
+      "from": "train",
+      "to": "test",
+      "reason": "补齐 valid/test 类别数量",
+      "group": null
+    },
+    {
+      "image": "train_081_b.png",
+      "class_name": "rotten",
+      "from": "train",
+      "to": "valid",
+      "reason": "补齐 valid/test 类别数量",
+      "group": null
+    },
+    {
+      "image": "train_005_f.png",
       "class_name": "unripe",
       "from": "valid",
       "to": "train",
-      "reason": "近重复组统一",
+      "reason": "近重复/水平镜像组统一",
       "group": 2
     },
     {
-      "image": "pub_ripe_039.jpg",
+      "image": "train_026_f.png",
       "class_name": "ripe",
       "from": "valid",
       "to": "train",
-      "reason": "近重复组统一",
-      "group": 10
+      "reason": "近重复/水平镜像组统一",
+      "group": 19
     },
     {
-      "image": "pub_ripe_107.jpg",
+      "image": "train_044_f.png",
       "class_name": "ripe",
       "from": "valid",
       "to": "train",
-      "reason": "近重复组统一",
-      "group": 6
+      "reason": "近重复/水平镜像组统一",
+      "group": 25
     },
     {
-      "image": "pub_overripe_143.jpg",
+      "image": "train_064_o.png",
       "class_name": "overripe",
       "from": "valid",
       "to": "train",
-      "reason": "近重复组统一",
-      "group": 15
+      "reason": "近重复/水平镜像组统一",
+      "group": 34
     },
     {
-      "image": "pub_green_084.jpg",
+      "image": "train_073_o.png",
+      "class_name": "rotten",
+      "from": "valid",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 37
+    },
+    {
+      "image": "train_086_f.png",
+      "class_name": "rotten",
+      "from": "valid",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 41
+    },
+    {
+      "image": "train_007_o.png",
       "class_name": "unripe",
       "from": "test",
       "to": "train",
-      "reason": "近重复组统一",
-      "group": 1
-    },
-    {
-      "image": "pub_ripe_098.jpg",
-      "class_name": "ripe",
-      "from": "test",
-      "to": "train",
-      "reason": "近重复组统一",
-      "group": 11
-    },
-    {
-      "image": "pub_ripe_100.jpg",
-      "class_name": "ripe",
-      "from": "test",
-      "to": "train",
-      "reason": "近重复组统一",
-      "group": 12
-    },
-    {
-      "image": "pub_ripe_109.jpg",
-      "class_name": "ripe",
-      "from": "test",
-      "to": "train",
-      "reason": "近重复组统一",
+      "reason": "近重复/水平镜像组统一",
       "group": 3
+    },
+    {
+      "image": "train_022_o.png",
+      "class_name": "unripe",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 9
+    },
+    {
+      "image": "train_029_f.png",
+      "class_name": "ripe",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 20
+    },
+    {
+      "image": "train_037_o.png",
+      "class_name": "ripe",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 23
+    },
+    {
+      "image": "train_049_o.png",
+      "class_name": "overripe",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 29
+    },
+    {
+      "image": "train_058_o.png",
+      "class_name": "overripe",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 32
+    },
+    {
+      "image": "train_067_o.png",
+      "class_name": "overripe",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 35
+    },
+    {
+      "image": "train_080_f.png",
+      "class_name": "rotten",
+      "from": "test",
+      "to": "train",
+      "reason": "近重复/水平镜像组统一",
+      "group": 39
     }
   ]
 }

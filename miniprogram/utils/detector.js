@@ -6,7 +6,7 @@ const CONF = 0.25;
 const IOU = 0.45;
 const CLASS_NAMES = ['unripe', 'ripe', 'overripe', 'rotten'];
 const MODEL_LOCAL = wx.env.USER_DATA_PATH + '/banana_model.onnx';
-const MODEL_VERSION = 'b5c04e9025af';
+const MODEL_VERSION = '716ba4dd2655';
 const MODEL_VERSION_KEY = 'banana_model_version';
 const DOWNLOAD_TIMEOUT = 30000;
 // 公网兜底地址（开发版预览不校验域名时可用；正式版/体验版需在小程序后台配置 downloadFile 合法域名）
