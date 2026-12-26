@@ -57,7 +57,7 @@ def test_validate_and_evaluate():
     assert res["cat_counts"] == {"正常": 1, "边界": 1, "异常": 2}
     assert res["missing_cats"] == []
     assert res["covered_codes"] == ["400", "413", "503"]
-    assert res["code_coverage"] == 37.5      # 3/8
+    assert res["code_coverage"] == 30.0      # 3/10
     assert res["overlap_with_existing"] == ["正常图片推理"]
     assert len(res["errors"]) == 3
     # 缺类别 / 缺 400 的样本能被报出来
@@ -117,7 +117,7 @@ def test_cli_end_to_end_with_mock_model(tmp_path):
         assert data["meta"]["model"] == "mock-gen"
         assert data["evaluation"]["unique_count"] == 4
         assert data["evaluation"]["covered_codes"] == ["400", "413", "503"]
-        assert "37.5%" in rep.read_text(encoding="utf-8")
+        assert "30.0%" in rep.read_text(encoding="utf-8")
         req = _MockLLM.requests[-1]
         assert req["path"] == "/v1/chat/completions"
         assert req["auth"] == "Bearer test-key"

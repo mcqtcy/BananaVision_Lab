@@ -35,8 +35,8 @@ def _display_path(path):
         return os.path.relpath(path, ROOT).replace("\\", "/")
     except ValueError:
         return str(path).replace("\\", "/")
-# 契约里列出的 8 个错误码，用来算「生成用例覆盖了几个」
-KNOWN_CODES = ("400", "404", "405", "413", "500", "502", "503", "504")
+# 契约里列出的 10 个错误码，用来算「生成用例覆盖了几个」
+KNOWN_CODES = ("400", "404", "405", "413", "415", "422", "500", "502", "503", "504")
 CATS = ("正常", "边界", "异常")
 CAT_ALIASES = {"正常": "正常", "正向": "正常", "正例": "正常",
                "边界": "边界", "边界值": "边界", "临界": "边界",
@@ -203,7 +203,7 @@ def dedupe(cases):
 
 
 def code_coverage(cases):
-    """统计用例文本覆盖了契约里 8 个错误码中的哪几个。"""
+    """统计用例文本覆盖了契约里 10 个错误码中的哪几个。"""
     text = "\n".join(c.get("step", "") + " " + c.get("expected", "") for c in cases)
     covered = [c for c in KNOWN_CODES if re.search(r"(?<!\d)%s(?!\d)" % c, text)]
     return covered, [c for c in KNOWN_CODES if c not in covered]

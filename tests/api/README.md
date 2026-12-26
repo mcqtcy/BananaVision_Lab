@@ -18,7 +18,7 @@ python -m pytest tests/api -v
 - 服务没起时整个文件会被 skip，不会报一堆连接错误。
 - `tests/api` 不在 CI 的 `tests/pytest` 路径里，CI 不需要装 fastapi/onnxruntime。
 
-## 15 条用例（13 个测试函数，含 2 组参数化）
+## 17 条用例（15 个测试函数，含 2 组参数化）
 
 | 分组 | 用例 | 预期 |
 |---|---|---|

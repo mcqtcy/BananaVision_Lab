@@ -28,10 +28,12 @@
       "503"
     ],
     "uncovered_codes": [
+      "415",
+      "422",
       "500",
       "504"
     ],
-    "code_coverage": 75.0,
+    "code_coverage": 60.0,
     "overlap_with_existing": [
       "健康检查-后端在线",
       "健康检查-后端离线",
