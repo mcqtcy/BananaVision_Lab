@@ -261,7 +261,7 @@ python -m pytest tests/api -v           # 17 passed（15 个测试函数，含 2
 ---
 
 姜鸿鑫 · 黑龙江八一农垦大学 计算机科学与技术（2028 届）
-GitHub: github.com/mcqtcy · asdmdlbjn21@163.com
+GitHub: https://github.com/mcqtcy · asdmdlbjn21@163.com
 
 
 ## 数据链路与工程化（2026-12-16 补充）
