@@ -34,7 +34,7 @@
 | `Serve_API/` | 推理服务，FastAPI + ONNX Runtime | Python |
 | `Serve_API_Java/` | 同一接口的 Java 版，用 `com.sun.net.httpserver`，不带第三方依赖 | Java |
 | `分析/` | 标注数据入 SQLite、SQL 统计、数据分析报告、数据看板、数仓分层（ODS→DWD→ADS）、公开数据采集脚本 | Python / SQL |
-| `测试/` | 16 条用例、6 条缺陷（3 条已修并回归、3 条没修） | — |
+| `测试/` | 20 条用例（TC-01～TC-20）、6 条缺陷（修 5 留 1，D-005 按设计保留） | — |
 | `项目文档/` | 项目说明、接口契约、标注规范、质检规则、质检报告、质检盲区报告 | — |
 | `tools/label_audit.py` | 标注质检命令行工具，纯标准库，6 条规则查单张图标注 |
 | `tools/qc_blindspot.py` | 质检盲区评估：对干净图逐类注入 9 种标注缺陷，统计每条规则的检出率与漏检边界 | Python |
